@@ -316,6 +316,8 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
         <div class="dots" id="dots"></div>
       </div>
 
+      <section class="card" id="invBox" hidden></section>
+
       <!-- গ্রুপ হিসাব -->
       <section class="sec g" aria-labelledby="gT">
         <div class="head"><h2 id="gT" data-i="gTitle"></h2></div>
@@ -400,6 +402,7 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
     <!-- ব্যক্তি যোগ ও গ্রুপ -->
     <section id="vPerson" class="view" hidden>
       <button type="button" class="back" data-go="home" data-i="back"></button>
+      <section class="card" id="invBoxP" hidden></section>
       <section class="card">
         <h2 data-i="myIdT"></h2>
         <div class="idbox"><b id="myId"></b><button type="button" class="ghost" id="copyId" data-i="copy"></button></div>
@@ -416,6 +419,7 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
       <section class="card" id="grpInfo" hidden>
         <h2 id="gInfoName"></h2>
         <p class="note" id="gInfoLine" style="font-size:15px"></p>
+        <p class="note" id="gOwnerNote" hidden data-i="onlyOwner"></p>
         <button type="button" class="ghost" id="endGroup" data-i="endGroup"></button>
         <p class="note" data-i="grpRule"></p>
       </section>
@@ -633,7 +637,23 @@ if(window.BH.online){
       },
       async loadState(uid){const s=await Fs.getDoc(Fs.doc(db,'users',uid,'private','state'));return s.exists()?(s.data().json||null):null},
       pushState:(uid,json)=>Fs.setDoc(Fs.doc(db,'users',uid,'private','state'),{json:json,updatedAt:Fs.serverTimestamp()}),
-      async lookupId(id){const s=await Fs.getDoc(Fs.doc(db,'publicIds',id));return s.exists()?{id:id,name:s.data().name}:null},
+      async lookupId(id){const s=await Fs.getDoc(Fs.doc(db,'publicIds',id));return s.exists()?{id:id,name:s.data().name,uid:s.data().uid}:null},
+      createGroup:(uid,g)=>Fs.setDoc(Fs.doc(db,'groups',g.id),{name:g.name||'',start:g.start,ownerUid:uid,ownerId:g.ownerId,ownerName:g.ownerName||'',memberUids:[uid],invitedUids:[],members:[{id:g.ownerId,uid:uid,name:g.ownerName||''}],ended:false,createdAt:Fs.serverTimestamp()}),
+      invite:(gid,members,t)=>Fs.updateDoc(Fs.doc(db,'groups',gid),{invitedUids:Fs.arrayUnion(t.uid),members:members}),
+      cancelInvite:(gid,uid,members)=>Fs.updateDoc(Fs.doc(db,'groups',gid),{invitedUids:Fs.arrayRemove(uid),members:members}),
+      accept:(gid,uid)=>Fs.updateDoc(Fs.doc(db,'groups',gid),{memberUids:Fs.arrayUnion(uid),invitedUids:Fs.arrayRemove(uid)}),
+      decline:(gid,uid)=>Fs.updateDoc(Fs.doc(db,'groups',gid),{invitedUids:Fs.arrayRemove(uid)}),
+      endG:gid=>Fs.updateDoc(Fs.doc(db,'groups',gid),{ended:true}),
+      addGEntry:(gid,e)=>Fs.setDoc(Fs.doc(db,'groups',gid,'entries',e.id),Object.assign({},e,{createdAt:Fs.serverTimestamp()})),
+      delGEntry:(gid,id)=>Fs.deleteDoc(Fs.doc(db,'groups',gid,'entries',id)),
+      watchGroups(uid,onG,onI,onErr){
+        const col=Fs.collection(db,'groups');
+        const map=s=>s.docs.map(d=>Object.assign({id:d.id},d.data()));
+        const u1=Fs.onSnapshot(Fs.query(col,Fs.where('memberUids','array-contains',uid)),s=>onG(map(s)),onErr);
+        const u2=Fs.onSnapshot(Fs.query(col,Fs.where('invitedUids','array-contains',uid)),s=>onI(map(s)),onErr);
+        return ()=>{u1();u2()};
+      },
+      watchEntries:(gid,cb,onErr)=>Fs.onSnapshot(Fs.collection(db,'groups',gid,'entries'),s=>cb(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),onErr),
       async updateProfile(uid,pid,o){
         try{await Fs.updateDoc(Fs.doc(db,'users',uid),{name:o.name,country:o.country})}catch(e){}
         if(pid){try{await Fs.updateDoc(Fs.doc(db,'publicIds',pid),{uid:uid,name:o.name})}catch(e){}}
@@ -646,6 +666,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
 <script>
 (function(){
   var ONLINE=!!(window.BH&&window.BH.online),FB=null,cloudUid=null,cloudTimer=null,authBusy=false;
+  var gUnsub=null,eUnsub=null,eGid=null,cloudG=null,invites=[],seenInv={},seenReady=false,migrating=false,lastFound=null;
   var KEY='probashi-hisab-v3',SESS='probashi-session-v1',ACCS='probashi-accounts-v1',PREF='bn';
   try{PREF=localStorage.getItem('probashi-lang')==='en'?'en':'bn'}catch(e){}
   var D={
@@ -692,7 +713,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       histGroups:'গ্রুপের হিস্ট্রি',noGroupsHist:'এখনো কোনো শেষ হওয়া গ্রুপ নেই।',endedAuto:'এক মাস পূর্ণ হয়ে শেষ',endedManual:'হাতে শেষ করা',pastLast:'গত মাসের গ্রুপ',
 photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',photoNote:'আপনার পছন্দের যেকোনো ছবি দিতে পারবেন।',photoErr:'ছবিটি খোলা গেল না। অন্য ছবি দিন।',auEmail:'ইমেইল',phEmail:'যেমন name@gmail.com',auBirth:'জন্ম তারিখ',auGender:'লিঙ্গ',choose:'বেছে নিন',gM:'পুরুষ',gF:'নারী',gO:'অন্যান্য',gN:'বলতে চাই না',auPhone:'মোবাইল নম্বর (দেশের কোডসহ)',auPass2:'পাসওয়ার্ড আবার লিখুন',auTerms:'আমি শর্ত ও গোপনীয়তা নীতিতে সম্মত',
       errEmail:'সঠিক ইমেইল লিখুন।',errPhone:'সঠিক মোবাইল নম্বর লিখুন, দেশের কোডসহ।',errBirth:'সঠিক জন্ম তারিখ দিন।',errGender:'লিঙ্গ বেছে নিন।',errPass2:'দুটি পাসওয়ার্ড মিলছে না।',errTerms:'এগিয়ে যেতে শর্তে সম্মতি দিন।',
-      vOnlineSent:'আমরা {0} ঠিকানায় একটি যাচাইয়ের লিংক পাঠিয়েছি। ইমেইল খুলে লিংকে চাপ দিন (না পেলে Spam বা Junk ফোল্ডার দেখুন), তারপর এখানে ফিরে এসে নিচের বাটন চাপুন।',vDoneBtn:'আমি যাচাই করেছি',vNotYet:'এখনো যাচাই হয়নি। লিংকে চাপ দিয়েছেন তো?',resentOk:'আবার পাঠানো হয়েছে।',googleBtn:'Google দিয়ে চালিয়ে যান',orT:'অথবা',resetSent:'পাসওয়ার্ড বদলানোর লিংক {0} ঠিকানায় পাঠানো হয়েছে।',needEmailFirst:'আগে উপরে ইমেইল লিখুন।',errNet:'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।',errBusy:'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।',errEmailUsed:'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWeak:'পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৬ অক্ষর)।',errOnlineEmail:'ইমেইল দিয়ে লগইন করুন।',errGeneric:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',offlineFallback:'অনলাইন সেবায় যুক্ত হওয়া যায়নি, তাই নমুনা মোডে চলছে।',onlineGroupNote:'সাবধান: গ্রুপে অন্যদের যোগ করে সবার সাথে ভাগাভাগি করার সুবিধা পরের আপডেটে আসছে। এখন গ্রুপের খাতা শুধু আপনার নিজের ফোনেই থাকবে।',inviteSoon:'আইডি পাওয়া গেছে। সদস্য যোগ করার সুবিধা পরের আপডেটে চালু হবে।',loadingT:'অপেক্ষা করুন…',vTitle:'ইমেইল যাচাই করুন',vSent:'আমরা {0} ঠিকানায় ৬ সংখ্যার কোড পাঠিয়েছি। কোডটি নিচে লিখুন।',vSample:'নমুনা: আসলে কোনো ইমেইল যায় না। আপনার কোড: {0}',vCode:'যাচাইয়ের কোড',vGo:'যাচাই করুন',vResend:'আবার কোড পাঠান',errCode:'কোডটি ঠিক নয়।',vDone:'অ্যাকাউন্ট তৈরি হয়েছে!',vYourId:'আপনার ইউনিক আইডি',vIdNote:'এই আইডি দিয়ে বন্ধুরা আপনাকে গ্রুপে যোগ করতে পারবে।',vStart:'শুরু করুন',logIn:'লগইন',signUp:'নতুন অ্যাকাউন্ট',auName:'আপনার নাম',auContact:'ইমেইল অথবা মোবাইল নম্বর',phContact:'যেমন name@gmail.com বা +60123456789',auPass:'পাসওয়ার্ড',passHint:'কমপক্ষে ৬টি অক্ষর',showP:'দেখান',hideP:'লুকান',forgot:'পাসওয়ার্ড ভুলে গেছেন?',forgotMsg:'নমুনায় পাসওয়ার্ড ফিরে পাওয়া যায় না। আসল সংস্করণে ইমেইল বা মোবাইলে কোড যাবে।',authDemo:'অ্যাকাউন্ট ছাড়া নমুনা দেখুন',authNote:'নমুনায় অ্যাকাউন্ট শুধু এই ফোনেই থাকে। আসল লগইন, ডাটাবেস যুক্ত হলে কাজ করবে।',logOut:'লগআউট',createAcc:'অ্যাকাউন্ট খুলুন',errAuName:'আপনার নাম লিখুন।',errContact:'সঠিক ইমেইল বা মোবাইল নম্বর লিখুন।',errPass:'পাসওয়ার্ড কমপক্ষে ৬টি অক্ষরের হতে হবে।',errExists:'এই ইমেইল বা নম্বর দিয়ে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWrong:'ইমেইল, নম্বর বা পাসওয়ার্ড ঠিক নয়।',
+      vOnlineSent:'আমরা {0} ঠিকানায় একটি যাচাইয়ের লিংক পাঠিয়েছি। ইমেইল খুলে লিংকে চাপ দিন (না পেলে Spam বা Junk ফোল্ডার দেখুন), তারপর এখানে ফিরে এসে নিচের বাটন চাপুন।',vDoneBtn:'আমি যাচাই করেছি',vNotYet:'এখনো যাচাই হয়নি। লিংকে চাপ দিয়েছেন তো?',resentOk:'আবার পাঠানো হয়েছে।',googleBtn:'Google দিয়ে চালিয়ে যান',orT:'অথবা',resetSent:'পাসওয়ার্ড বদলানোর লিংক {0} ঠিকানায় পাঠানো হয়েছে।',needEmailFirst:'আগে উপরে ইমেইল লিখুন।',errNet:'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।',errBusy:'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।',errEmailUsed:'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWeak:'পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৬ অক্ষর)।',errOnlineEmail:'ইমেইল দিয়ে লগইন করুন।',errGeneric:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',offlineFallback:'অনলাইন সেবায় যুক্ত হওয়া যায়নি, তাই নমুনা মোডে চলছে।',onlineGroupNote:'সাবধান: গ্রুপে অন্যদের যোগ করে সবার সাথে ভাগাভাগি করার সুবিধা পরের আপডেটে আসছে। এখন গ্রুপের খাতা শুধু আপনার নিজের ফোনেই থাকবে।',inviteSoon:'আইডি পাওয়া গেছে। সদস্য যোগ করার সুবিধা পরের আপডেটে চালু হবে।',loadingT:'অপেক্ষা করুন…',invT:'গ্রুপের আমন্ত্রণ',invLine:'{0} আপনাকে "{1}" গ্রুপে যোগ হতে ডেকেছেন।',invYes:'গ্রহণ করুন',invNo:'বাদ দিন',errHaveGroup:'আপনার একটি চলমান গ্রুপ আছে। আগে সেটি শেষ করুন, তারপর গ্রহণ করুন।',errInvite:'কাজটি করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',onlyOwner:'শুধু যিনি গ্রুপ খুলেছেন তিনিই নতুন সদস্য যোগ করতে ও গ্রুপ শেষ করতে পারবেন।',notifInv:'নতুন গ্রুপ আমন্ত্রণ',vTitle:'ইমেইল যাচাই করুন',vSent:'আমরা {0} ঠিকানায় ৬ সংখ্যার কোড পাঠিয়েছি। কোডটি নিচে লিখুন।',vSample:'নমুনা: আসলে কোনো ইমেইল যায় না। আপনার কোড: {0}',vCode:'যাচাইয়ের কোড',vGo:'যাচাই করুন',vResend:'আবার কোড পাঠান',errCode:'কোডটি ঠিক নয়।',vDone:'অ্যাকাউন্ট তৈরি হয়েছে!',vYourId:'আপনার ইউনিক আইডি',vIdNote:'এই আইডি দিয়ে বন্ধুরা আপনাকে গ্রুপে যোগ করতে পারবে।',vStart:'শুরু করুন',logIn:'লগইন',signUp:'নতুন অ্যাকাউন্ট',auName:'আপনার নাম',auContact:'ইমেইল অথবা মোবাইল নম্বর',phContact:'যেমন name@gmail.com বা +60123456789',auPass:'পাসওয়ার্ড',passHint:'কমপক্ষে ৬টি অক্ষর',showP:'দেখান',hideP:'লুকান',forgot:'পাসওয়ার্ড ভুলে গেছেন?',forgotMsg:'নমুনায় পাসওয়ার্ড ফিরে পাওয়া যায় না। আসল সংস্করণে ইমেইল বা মোবাইলে কোড যাবে।',authDemo:'অ্যাকাউন্ট ছাড়া নমুনা দেখুন',authNote:'নমুনায় অ্যাকাউন্ট শুধু এই ফোনেই থাকে। আসল লগইন, ডাটাবেস যুক্ত হলে কাজ করবে।',logOut:'লগআউট',createAcc:'অ্যাকাউন্ট খুলুন',errAuName:'আপনার নাম লিখুন।',errContact:'সঠিক ইমেইল বা মোবাইল নম্বর লিখুন।',errPass:'পাসওয়ার্ড কমপক্ষে ৬টি অক্ষরের হতে হবে।',errExists:'এই ইমেইল বা নম্বর দিয়ে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWrong:'ইমেইল, নম্বর বা পাসওয়ার্ড ঠিক নয়।',
       scanSampleNote:'এটি একটি নমুনা বিল। নামগুলো আর দাম উদাহরণ।',scanKeep:'অন্তত একটি পণ্য রাখুন।',scanFlagTxt:'দেখে নিন: অ্যাপ ছবি পড়ে এই তালিকা বানিয়েছে, ভুল থাকতে পারে।'
     },
     en:{
@@ -738,7 +759,7 @@ photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',pho
       histGroups:'Group history',noGroupsHist:'No finished groups yet.',endedAuto:'Ended after one month',endedManual:'Ended manually',pastLast:'Last month group',
 photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any picture you like.',photoErr:'Could not open that picture. Try another.',auEmail:'Email',phEmail:'e.g. name@gmail.com',auBirth:'Date of birth',auGender:'Gender',choose:'Choose',gM:'Male',gF:'Female',gO:'Other',gN:'Prefer not to say',auPhone:'Mobile number (with country code)',auPass2:'Repeat password',auTerms:'I agree to the terms and privacy policy',
       errEmail:'Enter a valid email.',errPhone:'Enter a valid mobile number with the country code.',errBirth:'Enter a valid date of birth.',errGender:'Choose a gender.',errPass2:'The two passwords do not match.',errTerms:'Please agree to the terms to continue.',
-      vOnlineSent:'We sent a verification link to {0}. Open your email and tap the link (check Spam or Junk if you cannot find it), then come back here and tap the button below.',vDoneBtn:'I have verified',vNotYet:'Not verified yet. Did you tap the link?',resentOk:'Sent again.',googleBtn:'Continue with Google',orT:'or',resetSent:'A password reset link was sent to {0}.',needEmailFirst:'Write your email above first.',errNet:'Network problem. Please try again.',errBusy:'Too many attempts. Try again a little later.',errEmailUsed:'This email already has an account. Please log in.',errWeak:'Choose a stronger password (at least 6 characters).',errOnlineEmail:'Please log in with your email.',errGeneric:'Something went wrong. Please try again.',offlineFallback:'Could not connect to the online service, so the sample mode is running.',onlineGroupNote:'Note: adding others and sharing a group with them comes in the next update. For now the group book stays only on your own phone.',inviteSoon:'ID found. Adding members will be switched on in the next update.',loadingT:'Please wait…',vTitle:'Verify your email',vSent:'We sent a 6-digit code to {0}. Enter it below.',vSample:'Sample: no real email is sent. Your code: {0}',vCode:'Verification code',vGo:'Verify',vResend:'Send code again',errCode:'The code is not correct.',vDone:'Account created!',vYourId:'Your unique ID',vIdNote:'Friends can use this ID to add you to their group.',vStart:'Get started',logIn:'Log in',signUp:'Create account',auName:'Your name',auContact:'Email or mobile number',phContact:'e.g. name@gmail.com or +60123456789',auPass:'Password',passHint:'At least 6 characters',showP:'Show',hideP:'Hide',forgot:'Forgot password?',forgotMsg:'Password recovery is not available in this sample. In the real version a code will be sent to your email or mobile.',authDemo:'Look around without an account',authNote:'In this sample, accounts stay on this phone only. Real login will work once the real database is connected.',logOut:'Log out',createAcc:'Create account',errAuName:'Enter your name.',errContact:'Enter a valid email or mobile number.',errPass:'The password must be at least 6 characters.',errExists:'An account with this email or number already exists. Please log in.',errWrong:'The email, number or password is not correct.',
+      vOnlineSent:'We sent a verification link to {0}. Open your email and tap the link (check Spam or Junk if you cannot find it), then come back here and tap the button below.',vDoneBtn:'I have verified',vNotYet:'Not verified yet. Did you tap the link?',resentOk:'Sent again.',googleBtn:'Continue with Google',orT:'or',resetSent:'A password reset link was sent to {0}.',needEmailFirst:'Write your email above first.',errNet:'Network problem. Please try again.',errBusy:'Too many attempts. Try again a little later.',errEmailUsed:'This email already has an account. Please log in.',errWeak:'Choose a stronger password (at least 6 characters).',errOnlineEmail:'Please log in with your email.',errGeneric:'Something went wrong. Please try again.',offlineFallback:'Could not connect to the online service, so the sample mode is running.',onlineGroupNote:'Note: adding others and sharing a group with them comes in the next update. For now the group book stays only on your own phone.',inviteSoon:'ID found. Adding members will be switched on in the next update.',loadingT:'Please wait…',invT:'Group invitations',invLine:'{0} invited you to join the group "{1}".',invYes:'Accept',invNo:'Decline',errHaveGroup:'You already have a running group. End it first, then accept.',errInvite:'That did not work. Check your internet and try again.',onlyOwner:'Only the person who opened the group can add members or end it.',notifInv:'New group invitation',vTitle:'Verify your email',vSent:'We sent a 6-digit code to {0}. Enter it below.',vSample:'Sample: no real email is sent. Your code: {0}',vCode:'Verification code',vGo:'Verify',vResend:'Send code again',errCode:'The code is not correct.',vDone:'Account created!',vYourId:'Your unique ID',vIdNote:'Friends can use this ID to add you to their group.',vStart:'Get started',logIn:'Log in',signUp:'Create account',auName:'Your name',auContact:'Email or mobile number',phContact:'e.g. name@gmail.com or +60123456789',auPass:'Password',passHint:'At least 6 characters',showP:'Show',hideP:'Hide',forgot:'Forgot password?',forgotMsg:'Password recovery is not available in this sample. In the real version a code will be sent to your email or mobile.',authDemo:'Look around without an account',authNote:'In this sample, accounts stay on this phone only. Real login will work once the real database is connected.',logOut:'Log out',createAcc:'Create account',errAuName:'Enter your name.',errContact:'Enter a valid email or mobile number.',errPass:'The password must be at least 6 characters.',errExists:'An account with this email or number already exists. Please log in.',errWrong:'The email, number or password is not correct.',
       scanSampleNote:'This is a sample bill. The names and prices are examples.',scanKeep:'Keep at least one item.',scanFlagTxt:'Please check: the app read the photo to make this list, so it may have mistakes.'
     }
   };
@@ -852,7 +873,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
       return true}}catch(e){}}
     return false;
   }
-  function save(){var raw=JSON.stringify(state);try{localStorage.setItem(KEY,raw)}catch(e){memory[KEY]=raw};cloudQueue()}
+  function save(){gPushNew();var raw=JSON.stringify(state);try{localStorage.setItem(KEY,raw)}catch(e){memory[KEY]=raw};cloudQueue()}
   function cloudStrip(){var c=JSON.parse(JSON.stringify(state));delete c.mySlides;return JSON.stringify(c)}
   function cloudQueue(){if(!ONLINE||!FB||!cloudUid||!state)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudFlush,1500)}
   function cloudFlush(){if(!ONLINE||!FB||!cloudUid||!state)return;clearTimeout(cloudTimer);try{FB.pushState(cloudUid,cloudStrip()).catch(function(){})}catch(e){}}
@@ -957,8 +978,9 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     var dt=new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short'}).format(new Date(x.date+'T00:00:00'));
     var who=x.scope==='group'?' · '+esc(T('paidSuffix',[nameOf(x.by,mem)])):'';
     var nt=[itemsText(x),noteOf(x)].filter(Boolean).join(' · ');
-    return '<div class="item"'+(ro?' style="grid-template-columns:8px 1fr auto"':'')+'><span class="dot" style="background:'+color+'"></span><div class="m"><b>'+esc(catLabel(x.cat))+'</b><small>'+esc(dt)+who+(nt?' · '+esc(nt):'')+(x.ex?' · '+esc(T('example')):'')+'</small></div><span class="a" style="color:'+color+'">'+(x.type==='deposit'?'+':'−')+esc(bn(x.amt))+'</span>'+(ro?'':'<button type="button" class="del" data-id="'+esc(x.id)+'">'+esc(T('del'))+'</button>')+'</div>';
+    return '<div class="item"'+(ro?' style="grid-template-columns:8px 1fr auto"':'')+'><span class="dot" style="background:'+color+'"></span><div class="m"><b>'+esc(catLabel(x.cat))+'</b><small>'+esc(dt)+who+(nt?' · '+esc(nt):'')+(x.ex?' · '+esc(T('example')):'')+'</small></div><span class="a" style="color:'+color+'">'+(x.type==='deposit'?'+':'−')+esc(bn(x.amt))+'</span>'+(ro||!canDel(x)?'':'<button type="button" class="del" data-id="'+esc(x.id)+'">'+esc(T('del'))+'</button>')+'</div>';
   }
+  function canDel(x){return !(ONLINE&&x.scope==='group'&&x.byUid&&cloudUid&&x.byUid!==cloudUid)}
   function tileHtml(cls,label,val){return '<div class="tile '+cls+'"><small>'+esc(label)+'</small><b>'+esc(val)+'</b></div>'}
 
   function pTotals(){
@@ -1040,7 +1062,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   }
   function renderGPage(){
     var G=state.group,today=todayStr();
-    $('gpNo').hidden=!!G;$('gpTiles').hidden=!G;$('gpAdd').hidden=!G;$('gpDep').hidden=!G;$('gpEnd').hidden=!G;$('gpMore').hidden=!G;
+    $('gpNo').hidden=!!G;$('gpTiles').hidden=!G;$('gpAdd').hidden=!G;$('gpDep').hidden=!G;$('gpEnd').hidden=!G||!!(G.shared&&!G.mine);$('gpMore').hidden=!G;
     $('gpName').textContent=G?gname(G):T('gTitle');
     $('gpPeriod').textContent=G?periodText(G):'';
     if(!G)return;
@@ -1060,12 +1082,17 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   function renderPerson(){
     $('myId').textContent=state.profile.id;
     var G=state.group;
-    $('grpNew').hidden=!!G;$('grpInfo').hidden=!G;$('grpAdd').hidden=!G;
+    var notMine=!!(G&&G.shared&&!G.mine);$('grpNew').hidden=!!G;$('grpInfo').hidden=!G;$('grpAdd').hidden=!G||notMine;$('endGroup').hidden=notMine;$('gOwnerNote').hidden=!notMine;
     var gs=$('gStart');gs.max=todayStr();if(!gs.value)gs.value=todayStr();
     if(G){$('gInfoName').textContent=gname(G);$('gInfoLine').textContent=periodText(G)}
     var h='<div class="owe"><span>'+esc(pname()+' '+T('you'))+'</span><span class="note">'+esc(T('idLabel'))+' '+esc(state.profile.id)+'</span></div>';
     (G?G.members:[]).forEach(function(m){
-      var acts=m.status==='pending'
+      var acts;
+      if(ONLINE){
+        acts=m.status==='pending'
+          ?'<span class="badge">'+esc(T('pendingB'))+'</span>'+(G.mine?'<div class="rowbtns"><button type="button" class="del" data-rm="'+esc(m.id)+'">'+esc(T('cancelInv'))+'</button></div>':'')
+          :'';
+      }else acts=m.status==='pending'
         ?'<span class="badge">'+esc(T('pendingB'))+'</span><div class="rowbtns"><button type="button" class="del" data-acc="'+esc(m.id)+'">'+esc(T('simAccept'))+'</button><button type="button" class="del" data-rm="'+esc(m.id)+'">'+esc(T('cancelInv'))+'</button></div>'
         :'<button type="button" class="del" data-rm="'+esc(m.id)+'">'+esc(T('remove'))+'</button>';
       h+='<div class="owe" style="align-items:flex-start;flex-wrap:wrap"><span>'+esc(mname(m))+(m.ex?' · '+esc(T('example')):'')+'<br><small class="note">'+esc(m.id)+'</small></span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+acts+'</span></div>';
@@ -1103,6 +1130,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     if(curView==='Person')renderPerson();
     if(curView==='History')renderHistory();
     if(curView==='Remind')renderRemind();
+    renderInvites();
     if(curView==='Profile'){$('pfName').value=state.profile.name;$('pfCountry').value=state.profile.country;$('pfLang').value=L();renderSlideMgr()}
   }
   function show(v){
@@ -1506,9 +1534,19 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   }
   document.addEventListener('click',function(e){
     var b=e.target.closest('.del[data-id]');
-    if(b){var id=b.dataset.id;twoTap(b,id,function(){state.entries=state.entries.filter(function(x){return x.id!==id});save();renderAll()},T('sure'));return}
+    if(b){var id=b.dataset.id;twoTap(b,id,function(){var dx=state.entries.filter(function(x){return x.id===id})[0];if(ONLINE&&FB&&dx&&dx.scope==='group'&&dx.byUid&&state.group&&state.group.shared)FB.delGEntry(dx.gid,id).catch(function(){});state.entries=state.entries.filter(function(x){return x.id!==id});save();renderAll()},T('sure'));return}
     var r=e.target.closest('.del[data-rm]');
-    if(r){var rid=r.dataset.rm;twoTap(r,rid,function(){state.group.members=state.group.members.filter(function(x){return x.id!==rid});save();renderAll()},T('sure'));return}
+    if(r){var rid=r.dataset.rm;twoTap(r,rid,function(){
+      if(ONLINE&&state.group&&state.group.shared){
+        var mm0=state.group.members.filter(function(x){return x.id===rid})[0];if(!mm0||!cloudG)return;
+        FB.cancelInvite(state.group.id,mm0.uid,(cloudG.members||[]).filter(function(x){return x.id!==rid})).catch(function(){$('fMsg').textContent=T('errInvite')});return}
+      state.group.members=state.group.members.filter(function(x){return x.id!==rid});save();renderAll()},T('sure'));return}
+    var iy=e.target.closest('[data-invy]');
+    if(iy&&ONLINE&&FB){
+      if(state.group){var bx=document.querySelectorAll('.invmsg');for(var q=0;q<bx.length;q++)bx[q].textContent=T('errHaveGroup');return}
+      iy.disabled=true;FB.accept(iy.dataset.invy,cloudUid).catch(function(){iy.disabled=false;var bx=document.querySelectorAll('.invmsg');for(var q=0;q<bx.length;q++)bx[q].textContent=T('errInvite')});return}
+    var inn=e.target.closest('[data-invn]');
+    if(inn&&ONLINE&&FB){inn.disabled=true;FB.decline(inn.dataset.invn,cloudUid).catch(function(){inn.disabled=false});return}
     var ac=e.target.closest('[data-acc]');
     if(ac&&state.group){var mm=state.group.members.filter(function(x){return x.id===ac.dataset.acc})[0];if(mm){mm.status='accepted';save();renderAll()}}
   });
@@ -1531,11 +1569,17 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   $('startGroup').addEventListener('click',function(){
     var s=$('gStart').value,err=$('gErr');err.textContent='';
     if(!s||s>todayStr()||autoEnd(s)<todayStr()){err.textContent=T('errStart');return}
+    if(ONLINE&&FB){
+      delete state.notice;
+      FB.createGroup(cloudUid,{id:'g'+Date.now().toString(36),name:$('gName').value.trim(),start:s,ownerId:state.profile.id,ownerName:pname()}).then(function(){$('gName').value=''}).catch(function(){err.textContent=T('errInvite')});
+      return;
+    }
     state.group={id:'g'+Date.now().toString(36),name:$('gName').value.trim(),start:s,members:[]};
     delete state.notice;$('gName').value='';save();renderAll();
   });
-  $('endGroup').addEventListener('click',function(){twoTap(this,'endg',function(){archiveGroup('manual',todayStr());save();renderAll()},T('sureEnd'))});
-  $('gpEnd').addEventListener('click',function(){twoTap(this,'endg2',function(){archiveGroup('manual',todayStr());save();renderAll()},T('sureEnd'))});
+  function endNow(){if(ONLINE&&FB&&state.group&&state.group.shared){if(state.group.mine)FB.endG(state.group.id).catch(function(){});return}archiveGroup('manual',todayStr());save();renderAll()}
+  $('endGroup').addEventListener('click',function(){twoTap(this,'endg',endNow,T('sureEnd'))});
+  $('gpEnd').addEventListener('click',function(){twoTap(this,'endg2',endNow,T('sureEnd'))});
   $('noticeX').addEventListener('click',function(){delete state.notice;save();renderAll()});
 
   // আইডি দিয়ে খোঁজা
@@ -1551,7 +1595,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     if(id===state.profile.id){box.innerHTML='<p class="err" style="min-height:0">'+esc(T('errSelf'))+'</p>';return}
     if(ONLINE){
       var tok=++searchTok;box.innerHTML='<p class="empty">'+esc(T('loadingT'))+'</p>';
-      FB.lookupId(id).then(function(u){if(tok!==searchTok)return;showFound(u,G)}).catch(function(){if(tok!==searchTok)return;box.innerHTML='<p class="err" style="min-height:0">'+esc(T('errNet'))+'</p>'});
+      FB.lookupId(id).then(function(u){if(tok!==searchTok)return;lastFound=u;showFound(u,G)}).catch(function(){if(tok!==searchTok)return;box.innerHTML='<p class="err" style="min-height:0">'+esc(T('errNet'))+'</p>'});
       return;
     }
     showFound(findUser(id),G);
@@ -1563,14 +1607,22 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     var id=u.id;
     var inG=G.members.filter(function(m){return m.id===id})[0];
     var nm=(L()==='en'&&u.nameEn)?u.nameEn:u.name;
-    var right=ONLINE?'':inG?'<span class="badge">'+esc(T(inG.status==='pending'?'pendingB':'members'))+'</span>':'<button type="button" class="plus" data-addid="'+esc(u.id)+'" aria-label="'+esc(T('addAria'))+'">+</button>';
-    box.innerHTML='<div class="found"><span class="avatar">'+esc(initial(nm))+'</span><div class="who2"><b>'+esc(nm)+'</b><small>'+esc(u.id)+'</small></div>'+right+'</div>'+(ONLINE?'<p class="note">'+esc(T('inviteSoon'))+'</p>':'');
+    var canAdd=!ONLINE||(G.shared&&G.mine);
+    var right=!canAdd?'':inG?'<span class="badge">'+esc(T(inG.status==='pending'?'pendingB':'members'))+'</span>':'<button type="button" class="plus" data-addid="'+esc(u.id)+'" aria-label="'+esc(T('addAria'))+'">+</button>';
+    box.innerHTML='<div class="found"><span class="avatar">'+esc(initial(nm))+'</span><div class="who2"><b>'+esc(nm)+'</b><small>'+esc(u.id)+'</small></div>'+right+'</div>'+(!canAdd?'<p class="note">'+esc(T('onlyOwner'))+'</p>':'');
   }
   $('fId').addEventListener('input',renderSearch);
   $('fRes').addEventListener('click',function(e){
     var b=e.target.closest('[data-addid]');if(!b||!state.group)return;
-    var u=findUser(b.dataset.addid);if(!u)return;
+    var u=ONLINE?((lastFound&&lastFound.id===b.dataset.addid)?lastFound:null):findUser(b.dataset.addid);if(!u)return;
     if(state.group.members.length>=4){$('fRes').innerHTML='<p class="err" style="min-height:0">'+esc(T('errMax'))+'</p>';return}
+    if(ONLINE){
+      if(!state.group.shared||!state.group.mine||!cloudG||!u.uid)return;
+      var arr=(cloudG.members||[]).filter(function(x){return x.id!==u.id}).concat([{id:u.id,uid:u.uid,name:u.name}]);
+      b.disabled=true;
+      FB.invite(state.group.id,arr,{uid:u.uid}).then(function(){$('fId').value='';$('fRes').innerHTML='';$('fMsg').textContent=T('inviteSent',[u.name])}).catch(function(){b.disabled=false;$('fMsg').textContent=T('errInvite')});
+      return;
+    }
     state.group.members.push({id:u.id,name:u.name,nameEn:u.nameEn,status:'pending'});
     save();$('fId').value='';$('fRes').innerHTML='';
     renderAll();
@@ -1644,6 +1696,94 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     document.body.classList.remove('booting');document.body.classList.add('authing');
     authCard('verify');$('vSent').textContent=T('vOnlineSent',[email||'']);$('vErr').textContent='';show('Auth');
   }
+  // ---- শেয়ার্ড গ্রুপ (Firestore) ----
+  function myPid(){return state.profile.id}
+  function gActive(g){return !g.ended&&autoEnd(g.start)>=todayStr()}
+  function stopSync(){
+    try{gUnsub&&gUnsub()}catch(e){}try{eUnsub&&eUnsub()}catch(e){}
+    gUnsub=null;eUnsub=null;eGid=null;cloudG=null;invites=[];seenInv={};seenReady=false;migrating=false;renderInvites();
+  }
+  function startSync(){stopSync();gUnsub=FB.watchGroups(cloudUid,onCloudGroups,onCloudInvites,function(){})}
+  function toLocalGroup(g){
+    var me=myPid(),mem=[];
+    (g.members||[]).forEach(function(m){
+      if(m.id===me)return;
+      var st=(g.memberUids||[]).indexOf(m.uid)>=0?'accepted':((g.invitedUids||[]).indexOf(m.uid)>=0?'pending':null);
+      if(st)mem.push({id:m.id,uid:m.uid,name:m.name,status:st});
+    });
+    return {id:g.id,shared:true,mine:g.ownerUid===cloudUid,ownerName:g.ownerName||'',name:g.name||'',start:g.start,members:mem};
+  }
+  function cloudEntry(x){
+    return JSON.parse(JSON.stringify({id:x.id,type:x.type,amt:x.amt,cat:x.cat,note:x.note||'',noteEn:x.noteEn||'',items:x.items||[],date:x.date,by:x.by==='me'?myPid():x.by,byUid:cloudUid,byName:x.by==='me'?pname():''}));
+  }
+  function gPushNew(){
+    if(!ONLINE||!FB||!cloudUid||!state||!state.group||!state.group.shared)return;
+    var gid=state.group.id;
+    state.entries.forEach(function(x){
+      if(x.scope!=='group'||x.gid!==gid||x.byUid||x.ex)return;
+      x.byUid=cloudUid;
+      try{FB.addGEntry(gid,cloudEntry(x)).catch(function(){})}catch(e){}
+    });
+  }
+  function migrateLocal(){
+    var g=state.group;
+    return FB.createGroup(cloudUid,{id:g.id,name:g.name,start:g.start,ownerId:myPid(),ownerName:pname()});
+  }
+  function syncEntries(){
+    var g=(state.group&&state.group.shared)?state.group.id:null;
+    if(g===eGid)return;
+    try{eUnsub&&eUnsub()}catch(e){}eUnsub=null;eGid=g;
+    if(g)eUnsub=FB.watchEntries(g,function(l){onCloudEntries(g,l)},function(){});
+  }
+  function onCloudEntries(gid,list){
+    if(!state||eGid!==gid)return;var me=myPid();
+    state.entries=state.entries.filter(function(x){return !(x.scope==='group'&&x.gid===gid)}).concat(list.map(function(d){
+      return {id:d.id,scope:'group',gid:gid,type:d.type,amt:d.amt,cat:d.cat,note:d.note||'',noteEn:d.noteEn||'',items:d.items||[],date:d.date,by:d.by===me?'me':d.by,byUid:d.byUid||''};
+    }));
+    save();renderAll();
+  }
+  function onCloudGroups(list){
+    if(!state||!cloudUid)return;
+    var act=list.filter(gActive).sort(function(a,b){return a.start<b.start?1:a.start>b.start?-1:(a.id<b.id?1:-1)})[0]||null;
+    cloudG=act;
+    list.forEach(function(g){if(g.ownerUid===cloudUid&&!g.ended&&!gActive(g))FB.endG(g.id).catch(function(){})});
+    var cur=state.group;
+    if(cur&&cur.shared){
+      var c=list.filter(function(g){return g.id===cur.id})[0];
+      if(!c||!gActive(c))archiveGroup(c&&c.ended?'manual':'auto',todayStr());
+    }
+    cur=state.group;
+    if(cur&&!cur.shared){
+      if(act&&act.id===cur.id){}
+      else if(act)archiveGroup('manual',todayStr());
+      else if(!migrating){migrating=true;migrateLocal().then(function(){migrating=false},function(){migrating=false})}
+    }
+    if(act&&(!state.group||state.group.shared||state.group.id===act.id))state.group=toLocalGroup(act);
+    syncEntries();
+    save();renderAll();
+  }
+  function onCloudInvites(list){
+    if(!state)return;
+    invites=list.filter(function(g){return gActive(g)&&(g.invitedUids||[]).indexOf(cloudUid)>=0});
+    invites.forEach(function(g){
+      if(seenInv[g.id])return;seenInv[g.id]=1;
+      if(seenReady){try{if(window.Notification&&Notification.permission==='granted')new Notification('BazarHisab',{body:T('invLine',[g.ownerName||'?',g.name||T('groupDefault')])})}catch(e){}}
+    });
+    seenReady=true;renderInvites();
+  }
+  function renderInvites(){
+    var ids=['invBox','invBoxP'];
+    ids.forEach(function(id){
+      var el=$(id);if(!el)return;
+      if(!ONLINE||!state||!invites.length){el.hidden=true;el.innerHTML='';return}
+      var h='<h2>'+esc(T('invT'))+'</h2>';
+      invites.forEach(function(g){
+        h+='<div class="found" style="flex-wrap:wrap"><span class="avatar">'+esc(initial(g.ownerName||'?'))+'</span><div class="who2" style="flex:1;min-width:150px"><b>'+esc(T('invLine',[g.ownerName||'?',g.name||T('groupDefault')]))+'</b></div><div class="rowbtns"><button type="button" class="primary" data-invy="'+esc(g.id)+'">'+esc(T('invYes'))+'</button><button type="button" class="ghost" data-invn="'+esc(g.id)+'">'+esc(T('invNo'))+'</button></div></div>';
+      });
+      h+='<p class="err invmsg" role="alert" style="min-height:0"></p>';
+      el.innerHTML=h;el.hidden=false;
+    });
+  }
   async function enterOnline(user){
     if(authBusy)return;authBusy=true;
     try{
@@ -1666,6 +1806,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
       document.body.classList.remove('authing','booting');
       $('auPass').value='';$('auErr').textContent='';authCard('main');
       builtFor=null;applyLang();show('Home');
+      startSync();
     }catch(e){
       document.body.classList.remove('booting');document.body.classList.add('authing');authCard('main');
       $('auErr').textContent=fbErr(e);show('Auth');
@@ -1675,7 +1816,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   async function handleUser(user){
     document.body.classList.remove('booting');
     if(!user){
-      state=null;cloudUid=null;KEY='probashi-hisab-v3';
+      stopSync();state=null;cloudUid=null;KEY='probashi-hisab-v3';
       document.body.classList.add('authing');
       if($('verifyCard').hidden&&$('authCard').hidden===false){}else authCard('main');
       authCard('main');applyLang();show('Auth');return;
@@ -1848,7 +1989,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   }
   if(ONLINE){
     document.body.classList.add('online','authing','booting');
-    $('vGo').setAttribute('data-i','vDoneBtn');$('authGoogle').hidden=false;$('orLine').hidden=false;$('gOnlineNote').hidden=false;
+    $('vGo').setAttribute('data-i','vDoneBtn');$('authGoogle').hidden=false;$('orLine').hidden=false;
     applyLang();show('Auth');
     var goOnline=function(){
       FB=window.BHFB;
