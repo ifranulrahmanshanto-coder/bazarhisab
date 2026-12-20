@@ -224,7 +224,16 @@ details.ledgerbox>summary{cursor:pointer;font-weight:600;color:var(--group)}
 details.ledgerbox[open]>summary{margin-bottom:10px}
 .lh{margin:12px 0 6px;font-size:15px}
 .online #authDemo,.online #authNoteP,.online #vSample,.online #vCodeBox{display:none!important}
-.booting #authCard{visibility:hidden}
+.booting #vAuth{visibility:hidden}
+.splash{display:none}.booting .splash{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;background:var(--bg);z-index:60}
+.splash img{width:min(60vw,240px);height:auto;animation:spl 1.2s ease-in-out infinite alternate}
+@keyframes spl{from{opacity:.55}to{opacity:1}}
+.drawer .sub{display:flex;flex-direction:column;gap:2px;padding-left:12px;margin:0 0 4px 10px;border-left:2px solid var(--line)}
+.drawer .sub[hidden]{display:none}
+.drawer .sub button.mi{font-size:16px;font-weight:500;min-height:44px}
+.drawer button.mi.grp{display:flex;justify-content:space-between;align-items:center;width:100%}
+.drawer button.mi.grp .chev{font-style:normal;transition:transform .2s}
+.drawer button.mi.grp[aria-expanded=true] .chev{transform:rotate(180deg)}
 .orline{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.orline:before,.orline:after{content:"";flex:1;height:1px;background:var(--line)}
 .rrow:last-child{border-bottom:0}.rrow .m{min-width:0}.rrow .m b{display:block}.rrow .m small{color:var(--muted)}
 .rrow.ring{background:color-mix(in srgb,var(--gold) 16%,var(--card));border-radius:10px;padding:10px}
@@ -449,6 +458,12 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
       <section class="card"><h2 data-i="list"></h2><div class="list" id="hList"></div></section>
     </section>
 
+    <!-- হেল্প -->
+    <section id="vHelp" class="view" hidden>
+      <button type="button" class="back" data-go="home" data-i="back"></button>
+      <section class="card"><h2 data-i="helpT"></h2><p class="note" data-i="helpSoon"></p></section>
+    </section>
+
     <!-- রিমাইন্ডার -->
     <section id="vRemind" class="view" hidden>
       <button type="button" class="back" data-go="home" data-i="back"></button>
@@ -516,17 +531,26 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
   </main>
 </div>
 
+<div class="splash" id="splash" aria-hidden="true"><img alt=""></div>
 <div class="scrim" id="scrim" hidden></div>
 
 <nav class="drawer" id="drawer" hidden>
   <div class="head"><span class="avatar" id="dAv"></span><div><b id="dName"></b><small id="dId"></small><br><button type="button" class="ghost" id="dCopy" data-i="copy" style="min-height:34px;padding:0 12px;margin-top:4px"></button></div></div>
-  <button class="mi" type="button" data-go="person"><span data-i="addPerson"></span><small data-i="menuAddNote"></small></button>
-  <button class="mi" type="button" data-go="pPage"><span data-i="pTitle"></span><small data-i="menuP"></small></button>
-  <button class="mi" type="button" data-go="gPage"><span data-i="gTitle"></span><small data-i="menuG"></small></button>
+  <button class="mi grp" type="button" data-tg="mG" aria-expanded="false"><span data-i="menuGroup"></span><i class="chev">▾</i></button>
+  <div class="sub" id="mG" hidden>
+    <button class="mi" type="button" data-go="gPage"><span data-i="gTitle"></span></button>
+    <button class="mi" type="button" data-go="person"><span data-i="mkGroup"></span></button>
+    <button class="mi" type="button" data-hist="group"><span data-i="gHistM"></span></button>
+  </div>
+  <button class="mi grp" type="button" data-tg="mP" aria-expanded="false"><span data-i="pTitle"></span><i class="chev">▾</i></button>
+  <div class="sub" id="mP" hidden>
+    <button class="mi" type="button" data-go="pPage"><span data-i="pViewM"></span></button>
+    <button class="mi" type="button" data-hist="personal"><span data-i="pHistM"></span></button>
+  </div>
   <button class="mi" type="button" data-go="remind"><span data-i="remMenu"></span><small data-i="remMenuNote"></small></button>
-  <button class="mi" type="button" data-go="history"><span data-i="menuHist"></span></button>
+  <button class="mi" type="button" id="menuLang"><span data-i="langSet"></span><small data-i="langSwitch"></small></button>
   <button class="mi" type="button" data-go="profile"><span data-i="profileT"></span></button>
-  <button class="mi" type="button" id="menuLang"><span data-i="langSwitch"></span></button>
+  <button class="mi" type="button" data-go="help"><span data-i="helpT"></span></button>
   <button class="mi" type="button" id="menuOut"><span data-i="logOut"></span></button>
 </nav>
 
@@ -713,7 +737,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       histGroups:'গ্রুপের হিস্ট্রি',noGroupsHist:'এখনো কোনো শেষ হওয়া গ্রুপ নেই।',endedAuto:'এক মাস পূর্ণ হয়ে শেষ',endedManual:'হাতে শেষ করা',pastLast:'গত মাসের গ্রুপ',
 photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',photoNote:'আপনার পছন্দের যেকোনো ছবি দিতে পারবেন।',photoErr:'ছবিটি খোলা গেল না। অন্য ছবি দিন।',auEmail:'ইমেইল',phEmail:'যেমন name@gmail.com',auBirth:'জন্ম তারিখ',auGender:'লিঙ্গ',choose:'বেছে নিন',gM:'পুরুষ',gF:'নারী',gO:'অন্যান্য',gN:'বলতে চাই না',auPhone:'মোবাইল নম্বর (দেশের কোডসহ)',auPass2:'পাসওয়ার্ড আবার লিখুন',auTerms:'আমি শর্ত ও গোপনীয়তা নীতিতে সম্মত',
       errEmail:'সঠিক ইমেইল লিখুন।',errPhone:'সঠিক মোবাইল নম্বর লিখুন, দেশের কোডসহ।',errBirth:'সঠিক জন্ম তারিখ দিন।',errGender:'লিঙ্গ বেছে নিন।',errPass2:'দুটি পাসওয়ার্ড মিলছে না।',errTerms:'এগিয়ে যেতে শর্তে সম্মতি দিন।',
-      vOnlineSent:'আমরা {0} ঠিকানায় একটি যাচাইয়ের লিংক পাঠিয়েছি। ইমেইল খুলে লিংকে চাপ দিন (না পেলে Spam বা Junk ফোল্ডার দেখুন), তারপর এখানে ফিরে এসে নিচের বাটন চাপুন।',vDoneBtn:'আমি যাচাই করেছি',vNotYet:'এখনো যাচাই হয়নি। লিংকে চাপ দিয়েছেন তো?',resentOk:'আবার পাঠানো হয়েছে।',googleBtn:'Google দিয়ে চালিয়ে যান',orT:'অথবা',resetSent:'পাসওয়ার্ড বদলানোর লিংক {0} ঠিকানায় পাঠানো হয়েছে।',needEmailFirst:'আগে উপরে ইমেইল লিখুন।',errNet:'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।',errBusy:'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।',errEmailUsed:'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWeak:'পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৬ অক্ষর)।',errOnlineEmail:'ইমেইল দিয়ে লগইন করুন।',errGeneric:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',offlineFallback:'অনলাইন সেবায় যুক্ত হওয়া যায়নি, তাই নমুনা মোডে চলছে।',onlineGroupNote:'সাবধান: গ্রুপে অন্যদের যোগ করে সবার সাথে ভাগাভাগি করার সুবিধা পরের আপডেটে আসছে। এখন গ্রুপের খাতা শুধু আপনার নিজের ফোনেই থাকবে।',inviteSoon:'আইডি পাওয়া গেছে। সদস্য যোগ করার সুবিধা পরের আপডেটে চালু হবে।',loadingT:'অপেক্ষা করুন…',invT:'গ্রুপের আমন্ত্রণ',invLine:'{0} আপনাকে "{1}" গ্রুপে যোগ হতে ডেকেছেন।',invYes:'গ্রহণ করুন',invNo:'বাদ দিন',errHaveGroup:'আপনার একটি চলমান গ্রুপ আছে। আগে সেটি শেষ করুন, তারপর গ্রহণ করুন।',errInvite:'কাজটি করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',onlyOwner:'শুধু যিনি গ্রুপ খুলেছেন তিনিই নতুন সদস্য যোগ করতে ও গ্রুপ শেষ করতে পারবেন।',notifInv:'নতুন গ্রুপ আমন্ত্রণ',vTitle:'ইমেইল যাচাই করুন',vSent:'আমরা {0} ঠিকানায় ৬ সংখ্যার কোড পাঠিয়েছি। কোডটি নিচে লিখুন।',vSample:'নমুনা: আসলে কোনো ইমেইল যায় না। আপনার কোড: {0}',vCode:'যাচাইয়ের কোড',vGo:'যাচাই করুন',vResend:'আবার কোড পাঠান',errCode:'কোডটি ঠিক নয়।',vDone:'অ্যাকাউন্ট তৈরি হয়েছে!',vYourId:'আপনার ইউনিক আইডি',vIdNote:'এই আইডি দিয়ে বন্ধুরা আপনাকে গ্রুপে যোগ করতে পারবে।',vStart:'শুরু করুন',logIn:'লগইন',signUp:'নতুন অ্যাকাউন্ট',auName:'আপনার নাম',auContact:'ইমেইল অথবা মোবাইল নম্বর',phContact:'যেমন name@gmail.com বা +60123456789',auPass:'পাসওয়ার্ড',passHint:'কমপক্ষে ৬টি অক্ষর',showP:'দেখান',hideP:'লুকান',forgot:'পাসওয়ার্ড ভুলে গেছেন?',forgotMsg:'নমুনায় পাসওয়ার্ড ফিরে পাওয়া যায় না। আসল সংস্করণে ইমেইল বা মোবাইলে কোড যাবে।',authDemo:'অ্যাকাউন্ট ছাড়া নমুনা দেখুন',authNote:'নমুনায় অ্যাকাউন্ট শুধু এই ফোনেই থাকে। আসল লগইন, ডাটাবেস যুক্ত হলে কাজ করবে।',logOut:'লগআউট',createAcc:'অ্যাকাউন্ট খুলুন',errAuName:'আপনার নাম লিখুন।',errContact:'সঠিক ইমেইল বা মোবাইল নম্বর লিখুন।',errPass:'পাসওয়ার্ড কমপক্ষে ৬টি অক্ষরের হতে হবে।',errExists:'এই ইমেইল বা নম্বর দিয়ে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWrong:'ইমেইল, নম্বর বা পাসওয়ার্ড ঠিক নয়।',
+      vOnlineSent:'আমরা {0} ঠিকানায় একটি যাচাইয়ের লিংক পাঠিয়েছি। ইমেইল খুলে লিংকে চাপ দিন (না পেলে Spam বা Junk ফোল্ডার দেখুন), তারপর এখানে ফিরে এসে নিচের বাটন চাপুন।',vDoneBtn:'আমি যাচাই করেছি',vNotYet:'এখনো যাচাই হয়নি। লিংকে চাপ দিয়েছেন তো?',resentOk:'আবার পাঠানো হয়েছে।',googleBtn:'Google দিয়ে চালিয়ে যান',orT:'অথবা',resetSent:'পাসওয়ার্ড বদলানোর লিংক {0} ঠিকানায় পাঠানো হয়েছে।',needEmailFirst:'আগে উপরে ইমেইল লিখুন।',errNet:'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।',errBusy:'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।',errEmailUsed:'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWeak:'পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৬ অক্ষর)।',errOnlineEmail:'ইমেইল দিয়ে লগইন করুন।',errGeneric:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',offlineFallback:'অনলাইন সেবায় যুক্ত হওয়া যায়নি, তাই নমুনা মোডে চলছে।',onlineGroupNote:'সাবধান: গ্রুপে অন্যদের যোগ করে সবার সাথে ভাগাভাগি করার সুবিধা পরের আপডেটে আসছে। এখন গ্রুপের খাতা শুধু আপনার নিজের ফোনেই থাকবে।',inviteSoon:'আইডি পাওয়া গেছে। সদস্য যোগ করার সুবিধা পরের আপডেটে চালু হবে।',loadingT:'অপেক্ষা করুন…',menuGroup:'গ্রুপ',mkGroup:'গ্রুপ তৈরি করুন',gHistM:'গত মাসের গ্রুপ হিস্ট্রি',pViewM:'ব্যক্তিগত হিসাব দেখুন',pHistM:'গত মাসের হিসাবের হিস্ট্রি',langSet:'ভাষা সেটিং',helpT:'হেল্প',helpSoon:'সাহায্যের তথ্য শীঘ্রই যোগ হবে।',invT:'গ্রুপের আমন্ত্রণ',invLine:'{0} আপনাকে "{1}" গ্রুপে যোগ হতে ডেকেছেন।',invYes:'গ্রহণ করুন',invNo:'বাদ দিন',errHaveGroup:'আপনার একটি চলমান গ্রুপ আছে। আগে সেটি শেষ করুন, তারপর গ্রহণ করুন।',errInvite:'কাজটি করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',onlyOwner:'শুধু যিনি গ্রুপ খুলেছেন তিনিই নতুন সদস্য যোগ করতে ও গ্রুপ শেষ করতে পারবেন।',notifInv:'নতুন গ্রুপ আমন্ত্রণ',vTitle:'ইমেইল যাচাই করুন',vSent:'আমরা {0} ঠিকানায় ৬ সংখ্যার কোড পাঠিয়েছি। কোডটি নিচে লিখুন।',vSample:'নমুনা: আসলে কোনো ইমেইল যায় না। আপনার কোড: {0}',vCode:'যাচাইয়ের কোড',vGo:'যাচাই করুন',vResend:'আবার কোড পাঠান',errCode:'কোডটি ঠিক নয়।',vDone:'অ্যাকাউন্ট তৈরি হয়েছে!',vYourId:'আপনার ইউনিক আইডি',vIdNote:'এই আইডি দিয়ে বন্ধুরা আপনাকে গ্রুপে যোগ করতে পারবে।',vStart:'শুরু করুন',logIn:'লগইন',signUp:'নতুন অ্যাকাউন্ট',auName:'আপনার নাম',auContact:'ইমেইল অথবা মোবাইল নম্বর',phContact:'যেমন name@gmail.com বা +60123456789',auPass:'পাসওয়ার্ড',passHint:'কমপক্ষে ৬টি অক্ষর',showP:'দেখান',hideP:'লুকান',forgot:'পাসওয়ার্ড ভুলে গেছেন?',forgotMsg:'নমুনায় পাসওয়ার্ড ফিরে পাওয়া যায় না। আসল সংস্করণে ইমেইল বা মোবাইলে কোড যাবে।',authDemo:'অ্যাকাউন্ট ছাড়া নমুনা দেখুন',authNote:'নমুনায় অ্যাকাউন্ট শুধু এই ফোনেই থাকে। আসল লগইন, ডাটাবেস যুক্ত হলে কাজ করবে।',logOut:'লগআউট',createAcc:'অ্যাকাউন্ট খুলুন',errAuName:'আপনার নাম লিখুন।',errContact:'সঠিক ইমেইল বা মোবাইল নম্বর লিখুন।',errPass:'পাসওয়ার্ড কমপক্ষে ৬টি অক্ষরের হতে হবে।',errExists:'এই ইমেইল বা নম্বর দিয়ে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWrong:'ইমেইল, নম্বর বা পাসওয়ার্ড ঠিক নয়।',
       scanSampleNote:'এটি একটি নমুনা বিল। নামগুলো আর দাম উদাহরণ।',scanKeep:'অন্তত একটি পণ্য রাখুন।',scanFlagTxt:'দেখে নিন: অ্যাপ ছবি পড়ে এই তালিকা বানিয়েছে, ভুল থাকতে পারে।'
     },
     en:{
@@ -759,7 +783,7 @@ photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',pho
       histGroups:'Group history',noGroupsHist:'No finished groups yet.',endedAuto:'Ended after one month',endedManual:'Ended manually',pastLast:'Last month group',
 photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any picture you like.',photoErr:'Could not open that picture. Try another.',auEmail:'Email',phEmail:'e.g. name@gmail.com',auBirth:'Date of birth',auGender:'Gender',choose:'Choose',gM:'Male',gF:'Female',gO:'Other',gN:'Prefer not to say',auPhone:'Mobile number (with country code)',auPass2:'Repeat password',auTerms:'I agree to the terms and privacy policy',
       errEmail:'Enter a valid email.',errPhone:'Enter a valid mobile number with the country code.',errBirth:'Enter a valid date of birth.',errGender:'Choose a gender.',errPass2:'The two passwords do not match.',errTerms:'Please agree to the terms to continue.',
-      vOnlineSent:'We sent a verification link to {0}. Open your email and tap the link (check Spam or Junk if you cannot find it), then come back here and tap the button below.',vDoneBtn:'I have verified',vNotYet:'Not verified yet. Did you tap the link?',resentOk:'Sent again.',googleBtn:'Continue with Google',orT:'or',resetSent:'A password reset link was sent to {0}.',needEmailFirst:'Write your email above first.',errNet:'Network problem. Please try again.',errBusy:'Too many attempts. Try again a little later.',errEmailUsed:'This email already has an account. Please log in.',errWeak:'Choose a stronger password (at least 6 characters).',errOnlineEmail:'Please log in with your email.',errGeneric:'Something went wrong. Please try again.',offlineFallback:'Could not connect to the online service, so the sample mode is running.',onlineGroupNote:'Note: adding others and sharing a group with them comes in the next update. For now the group book stays only on your own phone.',inviteSoon:'ID found. Adding members will be switched on in the next update.',loadingT:'Please wait…',invT:'Group invitations',invLine:'{0} invited you to join the group "{1}".',invYes:'Accept',invNo:'Decline',errHaveGroup:'You already have a running group. End it first, then accept.',errInvite:'That did not work. Check your internet and try again.',onlyOwner:'Only the person who opened the group can add members or end it.',notifInv:'New group invitation',vTitle:'Verify your email',vSent:'We sent a 6-digit code to {0}. Enter it below.',vSample:'Sample: no real email is sent. Your code: {0}',vCode:'Verification code',vGo:'Verify',vResend:'Send code again',errCode:'The code is not correct.',vDone:'Account created!',vYourId:'Your unique ID',vIdNote:'Friends can use this ID to add you to their group.',vStart:'Get started',logIn:'Log in',signUp:'Create account',auName:'Your name',auContact:'Email or mobile number',phContact:'e.g. name@gmail.com or +60123456789',auPass:'Password',passHint:'At least 6 characters',showP:'Show',hideP:'Hide',forgot:'Forgot password?',forgotMsg:'Password recovery is not available in this sample. In the real version a code will be sent to your email or mobile.',authDemo:'Look around without an account',authNote:'In this sample, accounts stay on this phone only. Real login will work once the real database is connected.',logOut:'Log out',createAcc:'Create account',errAuName:'Enter your name.',errContact:'Enter a valid email or mobile number.',errPass:'The password must be at least 6 characters.',errExists:'An account with this email or number already exists. Please log in.',errWrong:'The email, number or password is not correct.',
+      vOnlineSent:'We sent a verification link to {0}. Open your email and tap the link (check Spam or Junk if you cannot find it), then come back here and tap the button below.',vDoneBtn:'I have verified',vNotYet:'Not verified yet. Did you tap the link?',resentOk:'Sent again.',googleBtn:'Continue with Google',orT:'or',resetSent:'A password reset link was sent to {0}.',needEmailFirst:'Write your email above first.',errNet:'Network problem. Please try again.',errBusy:'Too many attempts. Try again a little later.',errEmailUsed:'This email already has an account. Please log in.',errWeak:'Choose a stronger password (at least 6 characters).',errOnlineEmail:'Please log in with your email.',errGeneric:'Something went wrong. Please try again.',offlineFallback:'Could not connect to the online service, so the sample mode is running.',onlineGroupNote:'Note: adding others and sharing a group with them comes in the next update. For now the group book stays only on your own phone.',inviteSoon:'ID found. Adding members will be switched on in the next update.',loadingT:'Please wait…',menuGroup:'Group',mkGroup:'Create a group',gHistM:'Last month group history',pViewM:'View personal account',pHistM:'Last month history',langSet:'Language setting',helpT:'Help',helpSoon:'Help information will be added soon.',invT:'Group invitations',invLine:'{0} invited you to join the group "{1}".',invYes:'Accept',invNo:'Decline',errHaveGroup:'You already have a running group. End it first, then accept.',errInvite:'That did not work. Check your internet and try again.',onlyOwner:'Only the person who opened the group can add members or end it.',notifInv:'New group invitation',vTitle:'Verify your email',vSent:'We sent a 6-digit code to {0}. Enter it below.',vSample:'Sample: no real email is sent. Your code: {0}',vCode:'Verification code',vGo:'Verify',vResend:'Send code again',errCode:'The code is not correct.',vDone:'Account created!',vYourId:'Your unique ID',vIdNote:'Friends can use this ID to add you to their group.',vStart:'Get started',logIn:'Log in',signUp:'Create account',auName:'Your name',auContact:'Email or mobile number',phContact:'e.g. name@gmail.com or +60123456789',auPass:'Password',passHint:'At least 6 characters',showP:'Show',hideP:'Hide',forgot:'Forgot password?',forgotMsg:'Password recovery is not available in this sample. In the real version a code will be sent to your email or mobile.',authDemo:'Look around without an account',authNote:'In this sample, accounts stay on this phone only. Real login will work once the real database is connected.',logOut:'Log out',createAcc:'Create account',errAuName:'Enter your name.',errContact:'Enter a valid email or mobile number.',errPass:'The password must be at least 6 characters.',errExists:'An account with this email or number already exists. Please log in.',errWrong:'The email, number or password is not correct.',
       scanSampleNote:'This is a sample bill. The names and prices are examples.',scanKeep:'Keep at least one item.',scanFlagTxt:'Please check: the app read the photo to make this list, so it may have mistakes.'
     }
   };
@@ -1135,7 +1159,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   }
   function show(v){
     curView=v;
-    ['Auth','Home','PPage','GPage','Person','History','Profile','Remind'].forEach(function(n){$('v'+n).hidden=(n!==v)});
+    ['Auth','Home','PPage','GPage','Person','History','Profile','Remind','Help'].forEach(function(n){$('v'+n).hidden=(n!==v)});
     document.querySelector('header.top').style.display=(v==='Auth')?'none':'';
     closeAll();window.scrollTo(0,0);renderAll();setupReveal(v);
   }
@@ -1157,7 +1181,8 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     });
   }
   function closeAll(){$('scrim').hidden=true;$('drawer').hidden=true;$('sheet').hidden=true}
-  var MAP={home:'Home',auth:'Auth',pPage:'PPage',gPage:'GPage',person:'Person',history:'History',profile:'Profile',remind:'Remind'};
+  var MAP={home:'Home',auth:'Auth',pPage:'PPage',gPage:'GPage',person:'Person',history:'History',profile:'Profile',remind:'Remind',help:'Help'};
+  document.addEventListener('click',function(e){var t=e.target.closest('[data-tg]');if(t){var x=$(t.dataset.tg),o=x.hidden;x.hidden=!o;t.setAttribute('aria-expanded',o?'true':'false');return}var h=e.target.closest('[data-hist]');if(h){histScope=h.dataset.hist;show('History')}});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b&&MAP[b.dataset.go])show(MAP[b.dataset.go])});
 
 
@@ -1819,8 +1844,8 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     authBusy=false;
   }
   async function handleUser(user){
-    document.body.classList.remove('booting');
     if(!user){
+      document.body.classList.remove('booting');
       stopSync();state=null;cloudUid=null;KEY='probashi-hisab-v3';
       document.body.classList.add('authing');
       if($('verifyCard').hidden&&$('authCard').hidden===false){}else authCard('main');
@@ -1992,6 +2017,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     if(sess)enter(sess);
     else{document.body.classList.add('authing');applyLang();show('Auth')}
   }
+  try{var _sl=document.querySelector('.authlogo');if(_sl)document.querySelector('#splash img').src=_sl.src}catch(e){}
   if(ONLINE){
     document.body.classList.add('online','authing','booting');
     $('vGo').setAttribute('data-i','vDoneBtn');$('authGoogle').hidden=false;$('orLine').hidden=false;
