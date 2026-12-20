@@ -600,7 +600,7 @@ if(window.BH.online){
 });
     const auth=Au.getAuth(app),db=Fs.getFirestore(app);
     try{auth.languageCode='bn'}catch(e){}
-    const newId=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='PH-';for(let i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+    const newId=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='SH-';for(let i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
     window.BHFB={
       onAuth:cb=>Au.onAuthStateChanged(auth,cb),
       async signUp(email,pass,prof){
@@ -683,7 +683,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       feedLine:'{0} {1} খরচ লিখেছেন ({2})',feedTotal:'আজ মোট {0} খরচ হয়েছে। এই মাসে মোট {1}।',noGToday:'আজ এখনো যৌথ খরচ লেখা হয়নি।',
       gList:'গ্রুপের খরচের তালিকা',monthList:'এই মাসের তালিকা',back:'‹ হোমে ফিরুন',
       myIdT:'আপনার আইডি',copy:'কপি',copied:'কপি হয়েছে',seeId:'আইডি দেখে নিন',idNote:'বন্ধুকে এই আইডি দিন, তিনি নিজের অ্যাপে আপনাকে যোগ করবেন।',
-      addFriend:'বন্ধুকে গ্রুপে যোগ করুন',fId:'বন্ধুর আইডি',fName:'বন্ধুর নাম',phId:'যেমন PH-4821',phName:'যেমন রহিম',sendReq:'অনুরোধ পাঠান',
+      addFriend:'বন্ধুকে গ্রুপে যোগ করুন',fId:'বন্ধুর আইডি',fName:'বন্ধুর নাম',phId:'যেমন SH-4821',phName:'যেমন রহিম',sendReq:'অনুরোধ পাঠান',
       reqNote:'নমুনায় অনুরোধ সাথে সাথে গৃহীত ধরা হয়। আসল সংস্করণে অন্যজন "রাজি" চাপলে তবেই যুক্ত হবেন।',
       membersMax:'গ্রুপের সদস্য (সর্বোচ্চ ৫ জন)',idLabel:'আইডি',remove:'সরান',
       histTitle:'{0} মাসের হিস্ট্রি',personal:'ব্যক্তিগত',group:'যৌথ',leftOver:'বাকি ছিল',list:'তালিকা',noLast:'গত মাসে কিছু লেখা নেই।',pdfBtn:'স্টেটমেন্ট PDF ডাউনলোড',remMenu:'কেনাকাটার রিমাইন্ডার',remMenuNote:'সময়মতো মনে করিয়ে দেবে',remTitle:'কেনাকাটার রিমাইন্ডার',remNew:'নতুন রিমাইন্ডার',remWhat:'কী কিনতে হবে',remWhatPh:'যেমন: ১ কেজি চাল',remDate:'তারিখ',remTime:'সময়',remRepeat:'না দেখা পর্যন্ত বারবার মনে করাবে',remEvery:'{0} মিনিট পর পর',remSet:'রিমাইন্ডার সেট করুন',remNeedText:'কী কিনতে হবে লিখুন।',remNeedTime:'ভবিষ্যতের একটি সময় দিন।',remSaved:'সেট হয়েছে: {0}',remList:'আপনার রিমাইন্ডার',remNone:'কোনো রিমাইন্ডার নেই।',remWaiting:'অপেক্ষায়',remRinging:'বাজছে',remDoneT:'শেষ',remAt:'{0} · {1}',remStop:'বন্ধ করুন (দেখেছি)',remAlarmT:'কেনাকাটার কথা মনে করুন!',remAgain:'আবার মনে করাবে {0} মিনিট পরে',remTest:'সাউন্ড পরীক্ষা করুন',remNotifOn:'নোটিফিকেশন চালু করুন',remNotifState:'নোটিফিকেশন: {0}',remGranted:'চালু',remDenied:'বন্ধ (ব্রাউজারের সেটিংয়ে চালু করুন)',remDefault:'এখনো চালু করা হয়নি',remNotSupported:'এই ব্রাউজারে নেই',remNote:'নমুনায় অ্যাপ/পেজ খোলা থাকলে তবেই বাজবে। ফোন বন্ধ বা অ্যাপ বন্ধ থাকলেও বাজাতে আসল অ্যাপ লাগবে।',remDelete:'মুছুন',remShare:'গ্রুপের সবার কাছে একই মেসেজ পাঠান',remForWho:'কার জন্য?',remMine:'শুধু আমার জন্য (ব্যক্তিগত)',remGroupBtn:'গ্রুপের সবার জন্য',remMineNote:'শুধু আপনার ফোনে বাজবে।',remGroupNote:'গ্রুপের সবার কাছে একই মেসেজ যাবে: {0}',remGroupNone:'গ্রুপ না থাকলে এটি বেছে নেওয়া যাবে না। আগে "ব্যক্তি যোগ করুন" থেকে গ্রুপ খুলুন।',remTagP:'ব্যক্তিগত',remTagG:'গ্রুপ',remShareTo:'যাবে: {0}',remSharedWith:'গ্রুপসহ: {0}',remSharedNote:'সবার কাছে একই মেসেজ গেছে। প্রত্যেকে নিজের ফোনে বন্ধ করতে পারবেন।',remMemRing:'{0}-এর ফোনে বাজছে',remMemStop:'{0} বন্ধ করেছেন',remMemSim:'নমুনা: {0} বন্ধ করলেন',remNoGroup:'গ্রুপ থাকলে এখানে সবার কাছে পাঠানোর অপশন আসবে।',remTimes:'{0} বার মনে করানো হয়েছে',pdfMaking:'PDF তৈরি হচ্ছে…',pdfDone:'PDF তৈরি হয়েছে।',pdfFail:'PDF তৈরি করা যায়নি।',pdfTitle:'BazarHisab — স্টেটমেন্ট',pdfName:'নাম',pdfId:'আইডি',pdfPeriod:'সময়',pdfGen:'তৈরির তারিখ',pdfDate:'তারিখ',pdfDesc:'বিবরণ',pdfAmt:'টাকা',pdfNoRows:'এই সময়ে কিছু লেখা নেই।',pdfPage:'পৃষ্ঠা {0}/{1}',pdfSettle:'কে কত পাবেন/দেবেন',pdfMembers:'সদস্য',
@@ -692,7 +692,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       sheetP:'আজকের খরচ যোগ করুন',sheetG:'যৌথ খরচ যোগ করুন',slT:'হোম পেজের ছবি',slNote:'আপনি চাইলে নিজের ছবি যোগ করতে পারেন (যেমন আপনার শহর, গ্রামের বাড়ি বা প্রিয় জায়গা)। নমুনা ছবিগুলো লুকাতেও পারেন।',slCapL:'ছবির নাম (ঐচ্ছিক)',slCapPh:'যেমন: আমার গ্রামের বাড়ি',slAdd:'+ নিজের ছবি যোগ করুন',slMine:'আপনার ছবি',slSample:'নমুনা ছবি',slHide:'লুকান',slShow:'দেখান',slDel:'মুছুন',slAdded:'ছবি যোগ হয়েছে।',slFail:'ছবিটি যোগ করা যায়নি।',slMax:'সর্বোচ্চ ১০টি নিজের ছবি রাখা যাবে।',slHiddenT:'লুকানো',slNoCap:'(নাম নেই)',ledTitle:'কে কতবার বাজার করেছেন',ledCount:'এই মাসে {0} বার বাজার · নিজের টাকায় মোট {1}',ledNoTrip:'এখনো বাজার করেননি।',ledDepLine:'জমা দিয়েছেন',gDepAdd:'+ গ্রুপে টাকা জমা করুন',gDepTotal:'গ্রুপে মোট জমা',gPoolLeft:'জমা থেকে বাকি',gDepWho:'কে কত টাকা জমা দিয়েছেন',depBy:'কে জমা দিয়েছে',sheetGD:'গ্রুপে টাকা জমা',sheetD:'জমা টাকা যোগ করুন',
       amount:'টাকার পরিমাণ',cat:'খাত',paidBy:'কে দিয়েছে',me:'(আমি)',note:'নোট (ঐচ্ছিক)',phNote:'যেমন চাল, ডাল, তেল',cancel:'বাদ দিন',add:'যোগ করুন',
       errAmt:'টাকার পরিমাণ সংখ্যায় লিখুন, যেমন ১২০ বা ৪৫.৫০।',errNoGroup:'যৌথ খরচের জন্য আগে মেনু থেকে "ব্যক্তি যোগ করুন" দিয়ে গ্রুপ বানান।',
-      errIdFmt:'আইডি PH- দিয়ে শুরু হবে, যেমন PH-4821।',errSelf:'এটা আপনার নিজের আইডি।',errDup:'এই আইডি আগেই যোগ করা হয়েছে।',errName:'বন্ধুর নাম লিখুন।',errMax:'গ্রুপে আপনিসহ সর্বোচ্চ ৫ জন থাকতে পারবেন।',
+      errIdFmt:'আইডি PH- দিয়ে শুরু হবে, যেমন SH-4821।',errSelf:'এটা আপনার নিজের আইডি।',errDup:'এই আইডি আগেই যোগ করা হয়েছে।',errName:'বন্ধুর নাম লিখুন।',errMax:'গ্রুপে আপনিসহ সর্বোচ্চ ৫ জন থাকতে পারবেন।',
       sure:'নিশ্চিত?',del:'মুছুন',paidSuffix:'{0} দিয়েছেন',example:'উদাহরণ',emptyMonth:'এই মাসে কিছু লেখা নেই।',defaultName:'আপনি',idPrefix:'আইডি: {0}',unknown:'অজানা',
       c_grocery:'বাজার ও গ্রোসারি',c_food:'খাবার',c_rent:'বাসা ভাড়া',c_utilities:'বিদ্যুৎ, পানি, গ্যাস',c_mobile:'মোবাইল ও ইন্টারনেট',c_transport:'যাতায়াত',c_health:'চিকিৎসা',c_shopping:'কেনাকাটা',c_fun:'বিনোদন',c_other:'অন্যান্য',c_deposit:'জমা',
       scanCam:'ক্যামেরায় বিলের ছবি তুলুন',scanGal:'গ্যালারি থেকে নিন',scanDemo:'নমুনা বিল দিয়ে দেখুন',
@@ -729,7 +729,7 @@ photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',pho
       feedLine:'{0} added {1} ({2})',feedTotal:'Today: {0} spent. This month: {1}.',noGToday:'No group spending added today.',
       gList:'Group expense list',monthList:"This month's list",back:'‹ Back to home',
       myIdT:'Your ID',copy:'Copy',copied:'Copied',seeId:'Check the ID',idNote:'Give this ID to your friend so they can add you in their app.',
-      addFriend:'Add a friend to your group',fId:"Friend's ID",fName:"Friend's name",phId:'e.g. PH-4821',phName:'e.g. Rahim',sendReq:'Send request',
+      addFriend:'Add a friend to your group',fId:"Friend's ID",fName:"Friend's name",phId:'e.g. SH-4821',phName:'e.g. Rahim',sendReq:'Send request',
       reqNote:'In this sample the request is accepted right away. In the real version your friend has to tap "Accept" to join.',
       membersMax:'Group members (up to 5)',idLabel:'ID',remove:'Remove',
       histTitle:'{0} history',personal:'Personal',group:'Group',leftOver:'Left over',list:'List',noLast:'Nothing was added last month.',pdfBtn:'Download statement PDF',remMenu:'Shopping reminders',remMenuNote:'Reminds you on time',remTitle:'Shopping reminders',remNew:'New reminder',remWhat:'What to buy',remWhatPh:'e.g. 1 kg rice',remDate:'Date',remTime:'Time',remRepeat:'Keeps reminding until you see it',remEvery:'Every {0} minutes',remSet:'Set reminder',remNeedText:'Write what to buy.',remNeedTime:'Pick a time in the future.',remSaved:'Set for {0}',remList:'Your reminders',remNone:'No reminders yet.',remWaiting:'Waiting',remRinging:'Ringing',remDoneT:'Done',remAt:'{0} · {1}',remStop:'Stop (I saw it)',remAlarmT:'Time to buy!',remAgain:'Will remind again in {0} min',remTest:'Test sound',remNotifOn:'Turn on notifications',remNotifState:'Notifications: {0}',remGranted:'on',remDenied:'off (enable in browser settings)',remDefault:'not turned on yet',remNotSupported:'not available in this browser',remNote:'In this sample it rings only while the page/app is open. Ringing with the phone or app closed needs the real app.',remDelete:'Delete',remShare:'Send the same reminder to everyone in the group',remForWho:'For whom?',remMine:'Only me (personal)',remGroupBtn:'Everyone in the group',remMineNote:'Rings only on your phone.',remGroupNote:'The same message goes to everyone: {0}',remGroupNone:'You need a group first. Create one from Add person.',remTagP:'Personal',remTagG:'Group',remShareTo:'Goes to: {0}',remSharedWith:'With group: {0}',remSharedNote:'Everyone got the same message. Each person can stop it on their own phone.',remMemRing:'Ringing on {0}\'s phone',remMemStop:'{0} stopped it',remMemSim:'Sample: {0} stops it',remNoGroup:'When you have a group, an option to send to everyone shows here.',remTimes:'Reminded {0} times',pdfMaking:'Making PDF…',pdfDone:'PDF is ready.',pdfFail:'Could not make the PDF.',pdfTitle:'BazarHisab — Statement',pdfName:'Name',pdfId:'ID',pdfPeriod:'Period',pdfGen:'Generated',pdfDate:'Date',pdfDesc:'Details',pdfAmt:'Amount',pdfNoRows:'Nothing was added in this period.',pdfPage:'Page {0}/{1}',pdfSettle:'Who gets / pays',pdfMembers:'Members',
@@ -738,7 +738,7 @@ photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',pho
       sheetP:"Add today's expense",sheetG:'Add group expense',slT:'Home page pictures',slNote:'You can add your own pictures (your city, village home or a favourite place). You can also hide the sample pictures.',slCapL:'Picture name (optional)',slCapPh:'e.g. My village home',slAdd:'+ Add my picture',slMine:'Your pictures',slSample:'Sample pictures',slHide:'Hide',slShow:'Show',slDel:'Delete',slAdded:'Picture added.',slFail:'Could not add the picture.',slMax:'You can keep up to 10 pictures of your own.',slHiddenT:'Hidden',slNoCap:'(no name)',ledTitle:'Who went shopping how many times',ledCount:'{0} shopping trips this month · {1} from own pocket',ledNoTrip:'No shopping yet.',ledDepLine:'Deposited',gDepAdd:'+ Add money to the group',gDepTotal:'Total deposited',gPoolLeft:'Left from deposits',gDepWho:'Who deposited how much',depBy:'Deposited by',sheetGD:'Deposit to group',sheetD:'Add saved money',
       amount:'Amount',cat:'Category',paidBy:'Paid by',me:'(me)',note:'Note (optional)',phNote:'e.g. rice, lentils, oil',cancel:'Cancel',add:'Add',
       errAmt:'Enter the amount as a number, like 120 or 45.50.',errNoGroup:'For group expenses, first add people from the menu with "Add person".',
-      errIdFmt:'The ID starts with PH-, like PH-4821.',errSelf:'This is your own ID.',errDup:'This ID is already in your group.',errName:"Enter your friend's name.",errMax:'A group can have up to 5 people including you.',
+      errIdFmt:'The ID starts with SH-, like SH-4821.',errSelf:'This is your own ID.',errDup:'This ID is already in your group.',errName:"Enter your friend's name.",errMax:'A group can have up to 5 people including you.',
       sure:'Sure?',del:'Delete',paidSuffix:'paid by {0}',example:'example',emptyMonth:'Nothing added this month.',defaultName:'You',idPrefix:'ID: {0}',unknown:'Unknown',
       c_grocery:'Groceries',c_food:'Food',c_rent:'Rent',c_utilities:'Utilities',c_mobile:'Mobile & internet',c_transport:'Transport',c_health:'Health',c_shopping:'Shopping',c_fun:'Entertainment',c_other:'Other',c_deposit:'Saved',
       scanCam:'Take a photo of the bill',scanGal:'Choose from gallery',scanDemo:'Try a sample bill',
@@ -811,7 +811,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     s=String(s).replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)}).replace(/,/g,'').trim();
     if(!/^\d*\.?\d+$/.test(s))return NaN;return parseFloat(s);
   }
-  function newId(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='PH-';for(var i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+  function newId(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='SH-';for(var i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
   function cur(){return COUNTRIES[state.profile.country].cur}
   function money(n){return bn(n)+' '+cur()}
   function pname(){return state.profile.name||T('defaultName')}
@@ -1543,8 +1543,13 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
       state.group.members=state.group.members.filter(function(x){return x.id!==rid});save();renderAll()},T('sure'));return}
     var iy=e.target.closest('[data-invy]');
     if(iy&&ONLINE&&FB){
-      if(state.group){var bx=document.querySelectorAll('.invmsg');for(var q=0;q<bx.length;q++)bx[q].textContent=T('errHaveGroup');return}
-      iy.disabled=true;FB.accept(iy.dataset.invy,cloudUid).catch(function(){iy.disabled=false;var bx=document.querySelectorAll('.invmsg');for(var q=0;q<bx.length;q++)bx[q].textContent=T('errInvite')});return}
+      var g0=state.group,gid0=iy.dataset.invy;
+      var withOthers=g0&&g0.members.some(function(x){return x.status==='accepted'});
+      if(g0&&(withOthers||(g0.shared&&!g0.mine))){var bx=document.querySelectorAll('.invmsg');for(var q=0;q<bx.length;q++)bx[q].textContent=T('errHaveGroup');return}
+      iy.disabled=true;
+      var pre=Promise.resolve();
+      if(g0){if(g0.shared){pre=FB.endG(g0.id)}else{archiveGroup('manual',todayStr());save()}}
+      pre.then(function(){return FB.accept(gid0,cloudUid)}).catch(function(){iy.disabled=false;var bx=document.querySelectorAll('.invmsg');for(var q=0;q<bx.length;q++)bx[q].textContent=T('errInvite')});return}
     var inn=e.target.closest('[data-invn]');
     if(inn&&ONLINE&&FB){inn.disabled=true;FB.decline(inn.dataset.invn,cloudUid).catch(function(){inn.disabled=false});return}
     var ac=e.target.closest('[data-acc]');
