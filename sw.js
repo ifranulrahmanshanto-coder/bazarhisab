@@ -1,5 +1,5 @@
 // BazarHisab service worker — শুধু পুশ নোটিফিকেশনের জন্য
-var PUSH_URL = 'https://push.ifrash.com';
+var PUSH_URL = 'https://bazar-push.ifranulrahmanshanto111.workers.dev';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
