@@ -79,6 +79,7 @@ button,input,select{font:inherit;color:inherit}
 .hero small{color:var(--muted);font-size:14px}
 .hero .big{font-size:34px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--accent)}
 .hero .cur{font-size:16px;color:var(--muted);margin-left:6px}
+.rng{display:flex;flex-direction:column;gap:10px;margin:12px 0}.rngrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rps{display:flex;flex-wrap:wrap;gap:8px}.rps button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;cursor:pointer;color:inherit}.rps button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .bigbtn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:14px;min-height:56px;font-weight:700;font-size:18px;cursor:pointer}
 .sec.g .bigbtn{background:var(--group);color:var(--group-ink)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -408,6 +409,8 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
         <button type="button" class="bigbtn" id="gpAdd" data-i="addGToday"></button>
         <button type="button" class="linkbtn" id="gpDep" data-i="gDepAdd"></button>
         <button type="button" class="ghost" id="gpEnd" data-i="endGroup"></button>
+        <button type="button" class="linkbtn" id="gpPdf" data-i="pdfBtnG"></button>
+        <p class="note" id="pdfMsgG" role="status"></p>
       </section>
       <div id="gpMore" style="display:flex;flex-direction:column;gap:14px">
         <section class="card"><h2 data-i="ledTitle"></h2><div id="gLedger"></div></section>
@@ -461,6 +464,18 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
         <div class="seg2" role="group">
           <button type="button" id="hP" aria-pressed="true" data-i="personal"></button>
           <button type="button" id="hG" aria-pressed="false" data-i="group"></button>
+        </div>
+        <div class="rng" id="hRange">
+          <div class="rngrow">
+            <div class="field"><label for="hFrom" data-i="rngFrom"></label><input type="date" id="hFrom"></div>
+            <div class="field"><label for="hTo" data-i="rngTo"></label><input type="date" id="hTo"></div>
+          </div>
+          <div class="rps" id="hChips">
+            <button type="button" data-rp="last" data-i="rpLast"></button>
+            <button type="button" data-rp="this" data-i="rpThis"></button>
+            <button type="button" data-rp="3m" data-i="rp3"></button>
+            <button type="button" data-rp="year" data-i="rpYear"></button>
+          </div>
         </div>
         <div class="tiles" id="hTiles"></div>
         <button type="button" class="bigbtn" id="hPdf" data-i="pdfBtn" style="margin-top:12px"></button>
@@ -737,7 +752,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       addFriend:'বন্ধুকে গ্রুপে যোগ করুন',fId:'বন্ধুর আইডি',fName:'বন্ধুর নাম',phId:'যেমন SH-4821',phName:'যেমন রহিম',sendReq:'অনুরোধ পাঠান',
       reqNote:'নমুনায় অনুরোধ সাথে সাথে গৃহীত ধরা হয়। আসল সংস্করণে অন্যজন "রাজি" চাপলে তবেই যুক্ত হবেন।',
       membersMax:'গ্রুপের সদস্য (সর্বোচ্চ ৫ জন)',idLabel:'আইডি',remove:'সরান',
-      histTitle:'{0} মাসের হিস্ট্রি',personal:'ব্যক্তিগত',group:'যৌথ',leftOver:'বাকি ছিল',list:'তালিকা',noLast:'গত মাসে কিছু লেখা নেই।',pdfBtn:'স্টেটমেন্ট PDF ডাউনলোড',remMenu:'কেনাকাটার রিমাইন্ডার',remMenuNote:'সময়মতো মনে করিয়ে দেবে',remTitle:'কেনাকাটার রিমাইন্ডার',remNew:'নতুন রিমাইন্ডার',remWhat:'কী কিনতে হবে',remWhatPh:'যেমন: ১ কেজি চাল',remDate:'তারিখ',remTime:'সময়',remRepeat:'না দেখা পর্যন্ত বারবার মনে করাবে',remEvery:'{0} মিনিট পর পর',remSet:'রিমাইন্ডার সেট করুন',remNeedText:'কী কিনতে হবে লিখুন।',remNeedTime:'ভবিষ্যতের একটি সময় দিন।',remSaved:'সেট হয়েছে: {0}',remList:'আপনার রিমাইন্ডার',remNone:'কোনো রিমাইন্ডার নেই।',remWaiting:'অপেক্ষায়',remRinging:'বাজছে',remDoneT:'শেষ',remAt:'{0} · {1}',remStop:'বন্ধ করুন (দেখেছি)',remAlarmT:'কেনাকাটার কথা মনে করুন!',remAgain:'আবার মনে করাবে {0} মিনিট পরে',remTest:'সাউন্ড পরীক্ষা করুন',remNotifOn:'নোটিফিকেশন চালু করুন',remNotifState:'নোটিফিকেশন: {0}',remGranted:'চালু',remDenied:'বন্ধ (ব্রাউজারের সেটিংয়ে চালু করুন)',remDefault:'এখনো চালু করা হয়নি',remNotSupported:'এই ব্রাউজারে নেই',remNote:'নমুনায় অ্যাপ/পেজ খোলা থাকলে তবেই বাজবে। ফোন বন্ধ বা অ্যাপ বন্ধ থাকলেও বাজাতে আসল অ্যাপ লাগবে।',remDelete:'মুছুন',remShare:'গ্রুপের সবার কাছে একই মেসেজ পাঠান',remForWho:'কার জন্য?',remMine:'শুধু আমার জন্য (ব্যক্তিগত)',remGroupBtn:'গ্রুপের সবার জন্য',remMineNote:'শুধু আপনার ফোনে বাজবে।',remGroupNote:'গ্রুপের সবার কাছে একই মেসেজ যাবে: {0}',remGroupNone:'গ্রুপ না থাকলে এটি বেছে নেওয়া যাবে না। আগে "ব্যক্তি যোগ করুন" থেকে গ্রুপ খুলুন।',remTagP:'ব্যক্তিগত',remTagG:'গ্রুপ',remShareTo:'যাবে: {0}',remSharedWith:'গ্রুপসহ: {0}',remSharedNote:'সবার কাছে একই মেসেজ গেছে। প্রত্যেকে নিজের ফোনে বন্ধ করতে পারবেন।',remMemRing:'{0}-এর ফোনে বাজছে',remMemStop:'{0} বন্ধ করেছেন',remMemSim:'নমুনা: {0} বন্ধ করলেন',remNoGroup:'গ্রুপ থাকলে এখানে সবার কাছে পাঠানোর অপশন আসবে।',remTimes:'{0} বার মনে করানো হয়েছে',pdfMaking:'PDF তৈরি হচ্ছে…',pdfDone:'PDF তৈরি হয়েছে।',pdfFail:'PDF তৈরি করা যায়নি।',pdfTitle:'BazarHisab — স্টেটমেন্ট',pdfName:'নাম',pdfId:'আইডি',pdfPeriod:'সময়',pdfGen:'তৈরির তারিখ',pdfDate:'তারিখ',pdfDesc:'বিবরণ',pdfAmt:'টাকা',pdfNoRows:'এই সময়ে কিছু লেখা নেই।',pdfPage:'পৃষ্ঠা {0}/{1}',pdfSettle:'কে কত পাবেন/দেবেন',pdfMembers:'সদস্য',
+      histTitle:'{0} মাসের হিস্ট্রি',personal:'ব্যক্তিগত',group:'যৌথ',leftOver:'বাকি ছিল',list:'তালিকা',noLast:'গত মাসে কিছু লেখা নেই।',pdfBtn:'স্টেটমেন্ট PDF ডাউনলোড',rngFrom:'শুরুর তারিখ',rngTo:'শেষ তারিখ',rpLast:'গত মাস',rpThis:'এই মাস',rp3:'গত ৩ মাস',rpYear:'এই বছর',histRange:'{0} – {1} এর হিসাব',noPeriod:'এই সময়ে কিছু লেখা নেই।',pdfType:'ধরন',pdfBtnG:'এ পর্যন্ত স্টেটমেন্ট PDF',remMenu:'কেনাকাটার রিমাইন্ডার',remMenuNote:'সময়মতো মনে করিয়ে দেবে',remTitle:'কেনাকাটার রিমাইন্ডার',remNew:'নতুন রিমাইন্ডার',remWhat:'কী কিনতে হবে',remWhatPh:'যেমন: ১ কেজি চাল',remDate:'তারিখ',remTime:'সময়',remRepeat:'না দেখা পর্যন্ত বারবার মনে করাবে',remEvery:'{0} মিনিট পর পর',remSet:'রিমাইন্ডার সেট করুন',remNeedText:'কী কিনতে হবে লিখুন।',remNeedTime:'ভবিষ্যতের একটি সময় দিন।',remSaved:'সেট হয়েছে: {0}',remList:'আপনার রিমাইন্ডার',remNone:'কোনো রিমাইন্ডার নেই।',remWaiting:'অপেক্ষায়',remRinging:'বাজছে',remDoneT:'শেষ',remAt:'{0} · {1}',remStop:'বন্ধ করুন (দেখেছি)',remAlarmT:'কেনাকাটার কথা মনে করুন!',remAgain:'আবার মনে করাবে {0} মিনিট পরে',remTest:'সাউন্ড পরীক্ষা করুন',remNotifOn:'নোটিফিকেশন চালু করুন',remNotifState:'নোটিফিকেশন: {0}',remGranted:'চালু',remDenied:'বন্ধ (ব্রাউজারের সেটিংয়ে চালু করুন)',remDefault:'এখনো চালু করা হয়নি',remNotSupported:'এই ব্রাউজারে নেই',remNote:'নমুনায় অ্যাপ/পেজ খোলা থাকলে তবেই বাজবে। ফোন বন্ধ বা অ্যাপ বন্ধ থাকলেও বাজাতে আসল অ্যাপ লাগবে।',remDelete:'মুছুন',remShare:'গ্রুপের সবার কাছে একই মেসেজ পাঠান',remForWho:'কার জন্য?',remMine:'শুধু আমার জন্য (ব্যক্তিগত)',remGroupBtn:'গ্রুপের সবার জন্য',remMineNote:'শুধু আপনার ফোনে বাজবে।',remGroupNote:'গ্রুপের সবার কাছে একই মেসেজ যাবে: {0}',remGroupNone:'গ্রুপ না থাকলে এটি বেছে নেওয়া যাবে না। আগে "ব্যক্তি যোগ করুন" থেকে গ্রুপ খুলুন।',remTagP:'ব্যক্তিগত',remTagG:'গ্রুপ',remShareTo:'যাবে: {0}',remSharedWith:'গ্রুপসহ: {0}',remSharedNote:'সবার কাছে একই মেসেজ গেছে। প্রত্যেকে নিজের ফোনে বন্ধ করতে পারবেন।',remMemRing:'{0}-এর ফোনে বাজছে',remMemStop:'{0} বন্ধ করেছেন',remMemSim:'নমুনা: {0} বন্ধ করলেন',remNoGroup:'গ্রুপ থাকলে এখানে সবার কাছে পাঠানোর অপশন আসবে।',remTimes:'{0} বার মনে করানো হয়েছে',pdfMaking:'PDF তৈরি হচ্ছে…',pdfDone:'PDF তৈরি হয়েছে।',pdfFail:'PDF তৈরি করা যায়নি।',pdfTitle:'স্টেটমেন্ট',pdfName:'নাম',pdfId:'আইডি',pdfPeriod:'সময়',pdfGen:'তৈরির তারিখ',pdfDate:'তারিখ',pdfDesc:'বিবরণ',pdfAmt:'টাকা',pdfNoRows:'এই সময়ে কিছু লেখা নেই।',pdfPage:'পৃষ্ঠা {0}/{1}',pdfSettle:'কে কত পাবেন/দেবেন',pdfMembers:'সদস্য',
       yourName:'আপনার নাম',whichCountry:'আপনি কোন দেশে আছেন',countryNote:'দেশ বদলালে মুদ্রা আর হোম পেজের ছবি বদলে যাবে।',
       save:'সংরক্ষণ করুন',resetAll:'সব তথ্য মুছুন',sureReset:'নিশ্চিত করুন, সব মুছে যাবে',localNote:'তথ্য এখন শুধু এই ব্রাউজারে থাকছে।',
       sheetP:'আজকের খরচ যোগ করুন',sheetG:'যৌথ খরচ যোগ করুন',slT:'হোম পেজের ছবি',slNote:'আপনি চাইলে নিজের ছবি যোগ করতে পারেন (যেমন আপনার শহর, গ্রামের বাড়ি বা প্রিয় জায়গা)। নমুনা ছবিগুলো লুকাতেও পারেন।',slCapL:'ছবির নাম (ঐচ্ছিক)',slCapPh:'যেমন: আমার গ্রামের বাড়ি',slAdd:'+ নিজের ছবি যোগ করুন',slMine:'আপনার ছবি',slSample:'নমুনা ছবি',slHide:'লুকান',slShow:'দেখান',slDel:'মুছুন',slAdded:'ছবি যোগ হয়েছে।',slFail:'ছবিটি যোগ করা যায়নি।',slMax:'সর্বোচ্চ ১০টি নিজের ছবি রাখা যাবে।',slHiddenT:'লুকানো',slNoCap:'(নাম নেই)',ledTitle:'কে কতবার বাজার করেছেন',ledCount:'এই মাসে {0} বার বাজার · নিজের টাকায় মোট {1}',ledNoTrip:'এখনো বাজার করেননি।',ledDepLine:'জমা দিয়েছেন',gDepAdd:'+ গ্রুপে টাকা জমা করুন',gDepTotal:'গ্রুপে মোট জমা',gPoolLeft:'জমা থেকে বাকি',gDepWho:'কে কত টাকা জমা দিয়েছেন',depBy:'কে জমা দিয়েছে',sheetGD:'গ্রুপে টাকা জমা',sheetD:'জমা টাকা যোগ করুন',
@@ -783,7 +798,7 @@ photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',pho
       addFriend:'Add a friend to your group',fId:"Friend's ID",fName:"Friend's name",phId:'e.g. SH-4821',phName:'e.g. Rahim',sendReq:'Send request',
       reqNote:'In this sample the request is accepted right away. In the real version your friend has to tap "Accept" to join.',
       membersMax:'Group members (up to 5)',idLabel:'ID',remove:'Remove',
-      histTitle:'{0} history',personal:'Personal',group:'Group',leftOver:'Left over',list:'List',noLast:'Nothing was added last month.',pdfBtn:'Download statement PDF',remMenu:'Shopping reminders',remMenuNote:'Reminds you on time',remTitle:'Shopping reminders',remNew:'New reminder',remWhat:'What to buy',remWhatPh:'e.g. 1 kg rice',remDate:'Date',remTime:'Time',remRepeat:'Keeps reminding until you see it',remEvery:'Every {0} minutes',remSet:'Set reminder',remNeedText:'Write what to buy.',remNeedTime:'Pick a time in the future.',remSaved:'Set for {0}',remList:'Your reminders',remNone:'No reminders yet.',remWaiting:'Waiting',remRinging:'Ringing',remDoneT:'Done',remAt:'{0} · {1}',remStop:'Stop (I saw it)',remAlarmT:'Time to buy!',remAgain:'Will remind again in {0} min',remTest:'Test sound',remNotifOn:'Turn on notifications',remNotifState:'Notifications: {0}',remGranted:'on',remDenied:'off (enable in browser settings)',remDefault:'not turned on yet',remNotSupported:'not available in this browser',remNote:'In this sample it rings only while the page/app is open. Ringing with the phone or app closed needs the real app.',remDelete:'Delete',remShare:'Send the same reminder to everyone in the group',remForWho:'For whom?',remMine:'Only me (personal)',remGroupBtn:'Everyone in the group',remMineNote:'Rings only on your phone.',remGroupNote:'The same message goes to everyone: {0}',remGroupNone:'You need a group first. Create one from Add person.',remTagP:'Personal',remTagG:'Group',remShareTo:'Goes to: {0}',remSharedWith:'With group: {0}',remSharedNote:'Everyone got the same message. Each person can stop it on their own phone.',remMemRing:'Ringing on {0}\'s phone',remMemStop:'{0} stopped it',remMemSim:'Sample: {0} stops it',remNoGroup:'When you have a group, an option to send to everyone shows here.',remTimes:'Reminded {0} times',pdfMaking:'Making PDF…',pdfDone:'PDF is ready.',pdfFail:'Could not make the PDF.',pdfTitle:'BazarHisab — Statement',pdfName:'Name',pdfId:'ID',pdfPeriod:'Period',pdfGen:'Generated',pdfDate:'Date',pdfDesc:'Details',pdfAmt:'Amount',pdfNoRows:'Nothing was added in this period.',pdfPage:'Page {0}/{1}',pdfSettle:'Who gets / pays',pdfMembers:'Members',
+      histTitle:'{0} history',personal:'Personal',group:'Group',leftOver:'Left over',list:'List',noLast:'Nothing was added last month.',pdfBtn:'Download statement PDF',rngFrom:'From',rngTo:'To',rpLast:'Last month',rpThis:'This month',rp3:'Last 3 months',rpYear:'This year',histRange:'Records: {0} – {1}',noPeriod:'Nothing was added in this period.',pdfType:'Type',pdfBtnG:'Statement PDF so far',remMenu:'Shopping reminders',remMenuNote:'Reminds you on time',remTitle:'Shopping reminders',remNew:'New reminder',remWhat:'What to buy',remWhatPh:'e.g. 1 kg rice',remDate:'Date',remTime:'Time',remRepeat:'Keeps reminding until you see it',remEvery:'Every {0} minutes',remSet:'Set reminder',remNeedText:'Write what to buy.',remNeedTime:'Pick a time in the future.',remSaved:'Set for {0}',remList:'Your reminders',remNone:'No reminders yet.',remWaiting:'Waiting',remRinging:'Ringing',remDoneT:'Done',remAt:'{0} · {1}',remStop:'Stop (I saw it)',remAlarmT:'Time to buy!',remAgain:'Will remind again in {0} min',remTest:'Test sound',remNotifOn:'Turn on notifications',remNotifState:'Notifications: {0}',remGranted:'on',remDenied:'off (enable in browser settings)',remDefault:'not turned on yet',remNotSupported:'not available in this browser',remNote:'In this sample it rings only while the page/app is open. Ringing with the phone or app closed needs the real app.',remDelete:'Delete',remShare:'Send the same reminder to everyone in the group',remForWho:'For whom?',remMine:'Only me (personal)',remGroupBtn:'Everyone in the group',remMineNote:'Rings only on your phone.',remGroupNote:'The same message goes to everyone: {0}',remGroupNone:'You need a group first. Create one from Add person.',remTagP:'Personal',remTagG:'Group',remShareTo:'Goes to: {0}',remSharedWith:'With group: {0}',remSharedNote:'Everyone got the same message. Each person can stop it on their own phone.',remMemRing:'Ringing on {0}\'s phone',remMemStop:'{0} stopped it',remMemSim:'Sample: {0} stops it',remNoGroup:'When you have a group, an option to send to everyone shows here.',remTimes:'Reminded {0} times',pdfMaking:'Making PDF…',pdfDone:'PDF is ready.',pdfFail:'Could not make the PDF.',pdfTitle:'Statement',pdfName:'Name',pdfId:'ID',pdfPeriod:'Period',pdfGen:'Downloaded on',pdfDate:'Date',pdfDesc:'Details',pdfAmt:'Amount',pdfNoRows:'Nothing was added in this period.',pdfPage:'Page {0} of {1}',pdfSettle:'Who gets / pays',pdfMembers:'Members',
       yourName:'Your name',whichCountry:'Which country are you in',countryNote:'Changing the country changes the currency and the home pictures.',
       save:'Save',resetAll:'Clear all data',sureReset:'Tap again to clear everything',localNote:'Your data is stored only in this browser for now.',
       sheetP:"Add today's expense",sheetG:'Add group expense',slT:'Home page pictures',slNote:'You can add your own pictures (your city, village home or a favourite place). You can also hide the sample pictures.',slCapL:'Picture name (optional)',slCapPh:'e.g. My village home',slAdd:'+ Add my picture',slMine:'Your pictures',slSample:'Sample pictures',slHide:'Hide',slShow:'Show',slDel:'Delete',slAdded:'Picture added.',slFail:'Could not add the picture.',slMax:'You can keep up to 10 pictures of your own.',slHiddenT:'Hidden',slNoCap:'(no name)',ledTitle:'Who went shopping how many times',ledCount:'{0} shopping trips this month · {1} from own pocket',ledNoTrip:'No shopping yet.',ledDepLine:'Deposited',gDepAdd:'+ Add money to the group',gDepTotal:'Total deposited',gPoolLeft:'Left from deposits',gDepWho:'Who deposited how much',depBy:'Deposited by',sheetGD:'Deposit to group',sheetD:'Add saved money',
@@ -848,7 +863,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     JP:{n:['জাপান','Japan'],cur:'JPY',s:[['skyline','টোকিও শহর','Tokyo skyline']]}
   };
   var $=function(id){return document.getElementById(id)};
-  var state=null,memory={},memSess=null,memAcc=null,curView='Home',histScope='personal',sheetKind='expense',sheetScope='personal';
+  var state=null,memory={},memSess=null,memAcc=null,curView='Home',histScope='personal',hFrom=null,hTo=null,sheetKind='expense',sheetScope='personal';
 
   function L(){return ((state&&state.lang)||PREF)==='en'?'en':'bn'}
   function T(k,a){var s=D[L()][k];if(s===undefined)s=D.bn[k]||k;if(a)a.forEach(function(v,i){s=s.replace('{'+i+'}',v)});return s}
@@ -1113,7 +1128,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   }
   function renderGPage(){
     var G=state.group,today=todayStr();
-    $('gpNo').hidden=!!G;$('gpTiles').hidden=!G;$('gpAdd').hidden=!G;$('gpDep').hidden=!G;$('gpEnd').hidden=!G||!!(G.shared&&!G.mine);$('gpMore').hidden=!G;
+    $('gpNo').hidden=!!G;$('gpTiles').hidden=!G;$('gpAdd').hidden=!G;$('gpDep').hidden=!G;$('gpEnd').hidden=!G||!!(G.shared&&!G.mine);$('gpMore').hidden=!G;$('gpPdf').hidden=!G;
     $('gpName').textContent=G?gname(G):T('gTitle');
     $('gpPeriod').textContent=G?periodText(G):'';
     if(!G)return;
@@ -1157,19 +1172,29 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   }
   function renderHistory(){
     $('hP').setAttribute('aria-pressed',histScope==='personal');$('hG').setAttribute('aria-pressed',histScope==='group');
-    $('hPdf').hidden=(histScope==='group');
+    $('hPdf').hidden=(histScope==='group');$('hRange').hidden=(histScope==='group');
     if(histScope==='group'){
       $('hTitle').textContent=T('histGroups');$('hTiles').innerHTML='';
       $('hList').innerHTML=state.pastGroups.length?'<div style="display:flex;flex-direction:column;gap:10px">'+state.pastGroups.map(pastHtml).join('')+'</div>':'<p class="empty">'+esc(T('noGroupsHist'))+'</p>';
       return;
     }
-    var now=new Date(),pm=new Date(now.getFullYear(),now.getMonth()-1,1),key=mk(pm);
-    $('hTitle').textContent=T('histTitle',[new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(pm)]);
-    var es=state.entries.filter(function(x){return x.scope==='personal'&&x.date.slice(0,7)===key}).sort(function(a,b){return a.date<b.date?1:-1});
+    var rg=histRange();
+    $('hFrom').value=rg.from;$('hTo').value=rg.to;$('hFrom').max=$('hTo').max=todayStr();
+    $('hChips').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',presetRange(b.dataset.rp).from===rg.from&&presetRange(b.dataset.rp).to===rg.to)});
+    $('hTitle').textContent=T('histRange',[fmtD(rg.from),fmtD(rg.to)]);
+    var es=state.entries.filter(function(x){return x.scope==='personal'&&x.date>=rg.from&&x.date<=rg.to}).sort(function(a,b){return a.date<b.date?1:-1});
     var dep=0,exp=0;es.forEach(function(x){if(x.type==='deposit')dep+=x.amt;else exp+=x.amt});
     $('hTiles').innerHTML=tileHtml('sav',T('deposit'),money(dep))+tileHtml('exp',T('spent'),money(exp))+tileHtml('inc',T('leftOver'),money(dep-exp));
-    $('hList').innerHTML=es.length?es.map(function(x){return itemHtml(x,true)}).join(''):'<p class="empty">'+esc(T('noLast'))+'</p>';
+    $('hList').innerHTML=es.length?es.map(function(x){return itemHtml(x,true)}).join(''):'<p class="empty">'+esc(T('noPeriod'))+'</p>';
   }
+  function presetRange(k){
+    var n=new Date(),y=n.getFullYear(),m=n.getMonth();
+    if(k==='this')return {from:ymd(new Date(y,m,1)),to:todayStr()};
+    if(k==='3m')return {from:ymd(new Date(y,m-3,1)),to:ymd(new Date(y,m,0))};
+    if(k==='year')return {from:ymd(new Date(y,0,1)),to:todayStr()};
+    return {from:ymd(new Date(y,m-1,1)),to:ymd(new Date(y,m,0))};
+  }
+  function histRange(){return (hFrom&&hTo)?{from:hFrom,to:hTo}:presetRange('last')}
 
   function renderAll(){
     if(!state)return;
@@ -1210,7 +1235,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   }
   function closeAll(){$('scrim').hidden=true;$('drawer').hidden=true;$('sheet').hidden=true}
   var MAP={home:'Home',auth:'Auth',pPage:'PPage',gPage:'GPage',person:'Person',history:'History',profile:'Profile',remind:'Remind',help:'Help',notif:'Notif'};
-  document.addEventListener('click',function(e){var t=e.target.closest('[data-tg]');if(t){var x=$(t.dataset.tg),o=x.hidden;x.hidden=!o;t.setAttribute('aria-expanded',o?'true':'false');return}var h=e.target.closest('[data-hist]');if(h){histScope=h.dataset.hist;show('History')}});
+  document.addEventListener('click',function(e){var t=e.target.closest('[data-tg]');if(t){var x=$(t.dataset.tg),o=x.hidden;x.hidden=!o;t.setAttribute('aria-expanded',o?'true':'false');return}var h=e.target.closest('[data-hist]');if(h){histScope=h.dataset.hist;hFrom=null;hTo=null;show('History')}});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b&&MAP[b.dataset.go])show(MAP[b.dataset.go])});
 
 
@@ -1341,6 +1366,10 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   $('whoBtn').addEventListener('click',function(){show('Profile')});
   $('hP').addEventListener('click',function(){histScope='personal';renderHistory()});
   $('hG').addEventListener('click',function(){histScope='group';renderHistory()});
+  function rangeChanged(){var f=$('hFrom').value,t=$('hTo').value;if(!f||!t)return;if(f>t){var x=f;f=t;t=x}hFrom=f;hTo=t;renderHistory()}
+  $('hFrom').addEventListener('change',rangeChanged);$('hTo').addEventListener('change',rangeChanged);
+  $('hChips').addEventListener('click',function(e){var b=e.target.closest('[data-rp]');if(!b)return;var r=presetRange(b.dataset.rp);hFrom=r.from;hTo=r.to;renderHistory()});
+  $('gpPdf').addEventListener('click',function(){exportPdf('cgroup')});
   /* ===== PDF স্টেটমেন্ট (লাইব্রেরি ছাড়া, ব্রাউজারেই তৈরি) ===== */
   function pdfBlob(jpgs,W,H){
     var enc=new TextEncoder(),parts=[],len=0,offs=[];
@@ -1370,48 +1399,93 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     return new Blob(parts,{type:'application/pdf'});
   }
   function dataToBytes(u){var b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-  function makeStatement(o){
-    // o: {title, sub:[[label,value]], tiles:[[label,value]], extra:[[left,right,color]], extraTitle, rows:[{d,t,s,a,c}]}
-    var W=1190,H=1684,M=80,FONT='"Hind Siliguri","Noto Sans Bengali","Noto Sans","Segoe UI",Arial,sans-serif';
+  function ldImg(src){return new Promise(function(res){if(!src)return res(null);var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=src})}
+  function makeStatement(o,lg){
+    // o: {title, sub:[[label,value]], tiles:[[label,value,color]], extra:[[left,right,color]], extraTitle, rows:[{d,t,s,a,c}]}
+    lg=lg||{};
+    var W=1190,H=1684,M=80,S=3,GREEN='#104526',GOLD='#d4a83a',INK='#1d2b25',MUT='#6b7770';
+    var FONT='"Hind Siliguri","Noto Sans Bengali","Noto Sans","Segoe UI",Arial,sans-serif';
     var pages=[],cv,cx,y;
-    function newPage(){cv=document.createElement('canvas');cv.width=W;cv.height=H;cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.textBaseline='alphabetic';pages.push(cv);y=M}
+    function rr(x,yy,w,h,r,fill){cx.beginPath();cx.moveTo(x+r,yy);cx.lineTo(x+w-r,yy);cx.quadraticCurveTo(x+w,yy,x+w,yy+r);cx.lineTo(x+w,yy+h-r);cx.quadraticCurveTo(x+w,yy+h,x+w-r,yy+h);cx.lineTo(x+r,yy+h);cx.quadraticCurveTo(x,yy+h,x,yy+h-r);cx.lineTo(x,yy+r);cx.quadraticCurveTo(x,yy,x+r,yy);cx.closePath();cx.fillStyle=fill;cx.fill()}
     function font(sz,b){cx.font=(b?'700 ':'400 ')+sz+'px '+FONT}
     function wrap(t,mw){var out=[],line='';String(t).split(/\s+/).forEach(function(w){var tr=line?line+' '+w:w;if(cx.measureText(tr).width>mw&&line){out.push(line);line=w}else line=tr});if(line)out.push(line);return out.length?out:['']}
-    function text(t,x,yy,sz,b,col,al){font(sz,b);cx.fillStyle=col||'#1d2b25';cx.textAlign=al||'left';cx.fillText(t,x,yy)}
-    newPage();
-    cx.fillStyle='#f3efdc';cx.fillRect(0,0,W,150);
-    text(o.title,M,92,44,true,'#104526');
-    y=200;
-    o.sub.forEach(function(r){text(r[0]+':',M,y,28,false,'#667');text(r[1],M+200,y,28,true);y+=44});
-    y+=10;
-    var tw=(W-2*M-20*(o.tiles.length-1))/o.tiles.length;
-    o.tiles.forEach(function(t,i){var x=M+i*(tw+20);cx.fillStyle='#f3f6f4';cx.fillRect(x,y,tw,110);text(t[0],x+18,y+40,24,false,'#667');text(t[1],x+18,y+84,32,true,t[2]||'#1d2b25')});
-    y+=160;
+    function text(t,x,yy,sz,b,col,al){font(sz,b);cx.fillStyle=col||INK;cx.textAlign=al||'left';cx.fillText(t,x,yy)}
+    function logoRow(x,yy,h){ // mark + wordmark, height h of the mark
+      var w=0;
+      if(lg.m){var mw=lg.m.width*h/lg.m.height;cx.drawImage(lg.m,x,yy,mw,h);w=mw+16}
+      if(lg.t){var th=h*0.5,tw=lg.t.width*th/lg.t.height;cx.drawImage(lg.t,x+w,yy+(h-th)/2,tw,th);w+=tw}
+      else text('BazarHisab',x+w,yy+h*0.65,h*0.5,true,GREEN);
+      return w;
+    }
+    function newPage(first){
+      cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;cx=cv.getContext('2d');cx.scale(S,S);
+      cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.textBaseline='alphabetic';pages.push(cv);
+      if(first){
+        logoRow(M,44,92);
+        cx.fillStyle=GOLD;cx.fillRect(0,168,W,6);cx.fillStyle=GREEN;cx.fillRect(0,174,W,2);
+        y=214;
+      }else{
+        logoRow(M,34,56);
+        cx.fillStyle=GOLD;cx.fillRect(0,108,W,4);
+        y=140;
+      }
+    }
+    newPage(true);
+    // তথ্য কার্ড (দুই কলাম)
+    var nrow=Math.ceil(o.sub.length/2),ch=nrow*64+30;
+    rr(M,y,W-2*M,ch,18,'#f6f3e6');
+    cx.fillStyle=GOLD;cx.fillRect(M,y+18,6,ch-36);
+    o.sub.forEach(function(r,i){
+      var col=i%2,row=Math.floor(i/2),x=M+34+col*((W-2*M)/2),yy=y+38+row*64;
+      text(r[0],x,yy,17,false,MUT);text(r[1],x,yy+28,23,true,INK);
+    });
+    y+=ch+28;
+    // সারাংশ টাইল
+    var gap=22,tw=(W-2*M-gap*(o.tiles.length-1))/o.tiles.length;
+    o.tiles.forEach(function(t,i){
+      var x=M+i*(tw+gap);rr(x,y,tw,104,14,'#f3f6f4');
+      rr(x,y,7,104,4,t[2]||GREEN);
+      text(t[0],x+26,y+38,18,false,MUT);text(t[1],x+26,y+80,30,true,t[2]||INK);
+    });
+    y+=104+36;
     if(o.extra&&o.extra.length){
-      text(o.extraTitle,M,y,28,true,'#104526');y+=14;
-      o.extra.forEach(function(r){y+=40;text(r[0],M+10,y,26,false);text(r[1],W-M-10,y,26,true,r[2],'right')});
-      y+=40;
+      cx.fillStyle=GOLD;cx.fillRect(M,y-20,5,28);text(o.extraTitle,M+18,y+2,23,true,GREEN);y+=20;
+      o.extra.forEach(function(r,i){
+        y+=38;text(r[0],M+14,y,21,false);text(r[1],W-M-14,y,21,true,r[2],'right');
+        cx.fillStyle='#e8ece9';cx.fillRect(M,y+12,W-2*M,1.5);y+=10;
+      });
+      y+=28;
     }
     function head(){
-      cx.fillStyle='#104526';cx.fillRect(M,y,W-2*M,50);
-      text(T('pdfDate'),M+14,y+35,24,true,'#fff');text(T('pdfDesc'),M+220,y+35,24,true,'#fff');text(T('pdfAmt'),W-M-14,y+35,24,true,'#fff','right');y+=50;
+      rr(M,y,W-2*M,46,10,GREEN);
+      text(T('pdfDate'),M+20,y+31,19,true,'#fff');text(T('pdfDesc'),M+210,y+31,19,true,'#fff');text(T('pdfAmt'),W-M-20,y+31,19,true,'#fff','right');y+=46;
     }
     head();
-    if(!o.rows.length){y+=50;text(T('pdfNoRows'),M+14,y,26,false,'#667')}
+    if(!o.rows.length){y+=50;text(T('pdfNoRows'),M+20,y,22,false,MUT)}
+    var dw=210,aw=230;
     o.rows.forEach(function(r,i){
-      font(26,true);var l1=wrap(r.t,W-2*M-220-230);font(22,false);var l2=r.s?wrap(r.s,W-2*M-220-230):[];
-      var h=Math.max(60,20+l1.length*34+l2.length*30+10);
-      if(y+h>H-110){newPage();head()}
+      var mw=W-2*M-dw-aw;font(21,true);var l1=wrap(r.t,mw),cw=cx.measureText(r.t).width;font(17,false);
+      var inl=!!r.s&&l1.length===1&&cw+16+cx.measureText(r.s).width<=mw;
+      var l2=(r.s&&!inl)?wrap(r.s,mw):[];
+      var h=inl||!r.s?46:Math.max(54,16+l1.length*28+l2.length*23+10);
+      if(y+h>H-110){newPage(false);head()}
       if(i%2){cx.fillStyle='#f7f9f8';cx.fillRect(M,y,W-2*M,h)}
-      text(r.d,M+14,y+38,24,false,'#445');
-      var yy=y+38;font(26,true);l1.forEach(function(l){text(l,M+220,yy,26,true);yy+=34});
-      l2.forEach(function(l){text(l,M+220,yy-4,22,false,'#667');yy+=30});
-      text(r.a,W-M-14,y+38,26,true,r.c,'right');
-      cx.fillStyle='#e3e8e5';cx.fillRect(M,y+h-1,W-2*M,1);y+=h;
+      var ty=inl||!r.s?y+30:y+34,yy=ty;l1.forEach(function(l){text(l,M+dw,yy,21,true);yy+=28});
+      if(inl)text(r.s,M+dw+cw+16,ty,17,false,MUT);
+      l2.forEach(function(l){text(l,M+dw,yy-4,17,false,MUT);yy+=23});
+      text(r.d,M+20,ty,18,false,'#3b4a43');
+      text(r.a,W-M-20,ty,21,true,r.c,'right');
+      cx.fillStyle='#e3e8e5';cx.fillRect(M,y+h-1,W-2*M,1.5);y+=h;
     });
     var n=pages.length;
-    pages.forEach(function(c,i){cx=c.getContext('2d');text(T('pdfPage',[bn(i+1),bn(n)]),W/2,H-50,22,false,'#889','center');text('BazarHisab',W-M,H-50,22,false,'#aab','right')});
-    return pdfBlob(pages.map(function(c){return dataToBytes(c.toDataURL('image/jpeg',0.88))}),W,H);
+    pages.forEach(function(c,i){
+      cx=c.getContext('2d');
+      cx.fillStyle=GOLD;cx.fillRect(M,H-92,W-2*M,2);
+      text('bazar.ifrash.com',M,H-48,18,true,GREEN);
+      text(T('pdfPage',[bn(i+1),bn(n)]),W/2,H-48,18,false,MUT,'center');
+      text('BazarHisab',W-M,H-48,18,true,GOLD,'right');
+    });
+    return pdfBlob(pages.map(function(c){return dataToBytes(c.toDataURL('image/jpeg',0.95))}),W*S,H*S);
   }
   function saveBlob(blob,name){
     var file=null;try{file=new File([blob],name,{type:'application/pdf'})}catch(e){}
@@ -1429,21 +1503,23 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     return {d:dt,t:catLabel(x.cat),s:sub,a:(dep?'+ ':'− ')+bn(x.amt)+' '+cur(),c:dep?'#1f7a45':'#b4532a'};
   }
   function exportPdf(kind,gid){
-    var msg=$('pdfMsg');msg.textContent=T('pdfMaking');
+    var msg=$(kind==='cgroup'?'pdfMsgG':'pdfMsg');msg.textContent=T('pdfMaking');
+    var keepLang=state.lang,doneMsg=T('pdfDone'),failMsg=T('pdfFail');
+    function back(){state.lang=keepLang}
     setTimeout(function(){
+      state.lang='en'; // স্টেটমেন্ট সবসময় ইংরেজিতে
       try{
         var o,name;
         var base=[[T('pdfName'),pname()],[T('pdfId'),state.profile.id]];
-        var gen=[T('pdfGen'),fmtD(todayStr())];
+        var gen=[T('pdfGen'),new Intl.DateTimeFormat('en-US',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date())];
         if(kind==='personal'){
-          var pm=new Date(new Date().getFullYear(),new Date().getMonth()-1,1),key=mk(pm);
-          var es=state.entries.filter(function(x){return x.scope==='personal'&&x.date.slice(0,7)===key}).sort(function(a,b){return a.date<b.date?-1:1});
+          var rg=histRange();
+          var es=state.entries.filter(function(x){return x.scope==='personal'&&x.date>=rg.from&&x.date<=rg.to}).sort(function(a,b){return a.date<b.date?-1:1});
           var dep=0,exp=0;es.forEach(function(x){if(x.type==='deposit')dep+=x.amt;else exp+=x.amt});
-          var per=new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(pm);
-          o={title:T('pdfTitle'),sub:base.concat([[T('personal'),per],gen]),tiles:[[T('deposit'),money(dep),'#1f7a45'],[T('spent'),money(exp),'#b4532a'],[T('leftOver'),money(dep-exp)]],rows:es.map(function(x){return rowOf(x)})};
-          name='statement-'+key+'.pdf';
+          o={title:T('pdfTitle'),sub:base.concat([[T('pdfType'),T('personal')],gen,[T('pdfPeriod'),fmtD(rg.from)+' – '+fmtD(rg.to)]]),tiles:[[T('deposit'),money(dep),'#1f7a45'],[T('spent'),money(exp),'#b4532a'],[T('leftOver'),money(dep-exp)]],rows:es.map(function(x){return rowOf(x)})};
+          name='statement-'+rg.from+'_to_'+rg.to+'.pdf';
         }else{
-          var g=state.pastGroups.filter(function(q){return q.id===gid})[0];if(!g)throw 0;
+          var g=(kind==='cgroup')?(state.group&&{id:state.group.id,name:state.group.name,nameEn:state.group.nameEn,start:state.group.start,end:todayStr(),members:state.group.members}):state.pastGroups.filter(function(q){return q.id===gid})[0];if(!g)throw 0;
           var mem=g.members.filter(function(m){return m.status!=='pending'}),c=gCalc(g.id,mem);
           var ge=state.entries.filter(function(x){return x.scope==='group'&&x.gid===g.id}).sort(function(a,b){return a.date<b.date?-1:1});
           var ex=[{id:'me',name:pname()}].concat(mem.map(function(m){return {id:m.id,name:mname(m)}})).map(function(q){
@@ -1451,12 +1527,13 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
             return [q.name,Math.abs(net)<0.01?T('settled'):net>0?T('gets',[money(net)]):T('pays',[money(-net)]),net>0.01?'#1f7a45':net<-0.01?'#b4532a':'#667'];
           });
           o={title:T('pdfTitle'),sub:base.concat([[T('group'),gname(g)],[T('pdfPeriod'),fmtD(g.start)+' – '+fmtD(g.end)],gen]),tiles:[[T('gMonth'),money(c.gm),'#b4532a'],[T('gShare'),money(Math.round(c.share*100)/100)]],extraTitle:T('pdfSettle'),extra:ex,rows:ge.map(function(x){return rowOf(x,mem)})};
-          name='group-statement-'+g.start+'.pdf';
+          name='group-statement-'+g.start+'_to_'+g.end+'.pdf';
         }
-        var blob=makeStatement(o);
-        saveBlob(blob,name);
-        msg.textContent=T('pdfDone');
-      }catch(e){msg.textContent=T('pdfFail')}
+        var lm=document.querySelector('img.brandm'),lt=document.querySelector('img.brandt');
+        Promise.all([ldImg(lm&&lm.src),ldImg(lt&&lt.src),(document.fonts&&document.fonts.ready)||0]).then(function(r){
+          try{var blob=makeStatement(o,{m:r[0],t:r[1]});back();saveBlob(blob,name);msg.textContent=doneMsg}catch(e){back();msg.textContent=failMsg}
+        });
+      }catch(e){back();msg.textContent=failMsg}
     },30);
   }
   $('hPdf').addEventListener('click',function(){exportPdf('personal')});
