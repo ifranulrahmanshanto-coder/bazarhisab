@@ -1263,7 +1263,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   function rems(){if(!state)return [];if(!state.reminders)state.reminders=[];return state.reminders}
   function ringing(){return rems().filter(function(r){return r.status==='ring'})}
   function notifState(){return ('Notification' in window)?Notification.permission:'na'}
-  var PUSH_URL='https://push.ifrash.com';
+  var PUSH_URL='https://bazar-push.ifranulrahmanshanto111.workers.dev';
   function pushId(r){return r.cid||r.id}
   var PUSH={
     flag:function(){try{return localStorage.getItem('bh-push-'+cloudUid)==='1'}catch(e){return false}},
