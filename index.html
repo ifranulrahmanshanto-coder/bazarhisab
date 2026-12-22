@@ -571,6 +571,7 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
           <button type="button" data-at="dash" class="on">📊 সারাংশ</button>
           <button type="button" data-at="users">👥 ইউজার</button>
           <button type="button" data-at="send">📣 বার্তা</button>
+          <button type="button" data-at="slides">🖼️ ছবি</button>
           <button type="button" data-at="chat">💬 চ্যাট<i id="admChatDot" hidden></i></button>
         </div>
         <p class="note" id="admMsg" role="status"></p>
@@ -605,6 +606,17 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
             <p class="note" id="sdRes" role="status"></p>
           </div>
           <div class="adm-card"><h3>পাঠানো বার্তা</h3><div id="sdList"></div></div>
+        </div>
+        <div id="ap-slides" hidden>
+          <div class="adm-card">
+            <h3>হোম স্লাইডারে নতুন ছবি</h3>
+            <input type="file" id="slFile" accept="image/*" class="adm-in">
+            <input class="adm-in" id="slBn" maxlength="90" placeholder="বাংলা লেখা (ঐচ্ছিক)">
+            <input class="adm-in" id="slEn" maxlength="90" placeholder="English caption (optional)">
+            <button type="button" class="adm-btn pri" id="slAdd">যোগ করুন</button>
+            <p class="note" id="slRes" role="status"></p>
+          </div>
+          <div class="adm-card"><h3>বর্তমান ছবি</h3><p class="note" id="slHint"></p><div id="slList"></div></div>
         </div>
         <div id="ap-chat" hidden>
           <div id="chList"></div>
@@ -829,6 +841,10 @@ if(window.BH.online){
       adminSend(to,title,text){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);return Fs.setDoc(Fs.doc(db,'adminMsgs',id),{to:to,title:title||'',text:text,at:Date.now()}).then(()=>id)},
       async adminMsgs(){const q=await Fs.getDocs(Fs.collection(db,'adminMsgs'));return q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at)},
       adminDelMsg:id=>Fs.deleteDoc(Fs.doc(db,'adminMsgs',id)),
+      watchSlides:cb=>Fs.onSnapshot(Fs.collection(db,'slides'),s=>cb(s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.ord||0)-(b.ord||0))),()=>{}),
+      slideAdd(img,bn,en){const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);return Fs.setDoc(Fs.doc(db,'slides',id),{img:img,bn:bn||'',en:en||'',ord:Date.now()})},
+      slideDel:id=>Fs.deleteDoc(Fs.doc(db,'slides',id)),
+      slideOrd:(id,ord)=>Fs.updateDoc(Fs.doc(db,'slides',id),{ord:ord}),
       watchAdminMsgs(uid,cb){let a=[],b=[];const f=()=>cb(a.concat(b).sort((x,y)=>y.at-x.at));
         const u1=Fs.onSnapshot(Fs.query(Fs.collection(db,'adminMsgs'),Fs.where('to','==','all')),s=>{a=s.docs.map(d=>Object.assign({id:d.id},d.data()));f()},()=>{});
         const u2=Fs.onSnapshot(Fs.query(Fs.collection(db,'adminMsgs'),Fs.where('to','==',uid)),s=>{b=s.docs.map(d=>Object.assign({id:d.id},d.data()));f()},()=>{});
@@ -1193,11 +1209,13 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     ['hero8.jpg','প্রবাসে থেকেও দেশের মতো সহজ হিসাব','Easy accounts abroad, just like back home','50% 60%'],
     ['hero9.jpg','মাস শেষে মিলিয়ে নিন, সঞ্চয় বাড়ান','Review at month end and grow your savings','50% 60%']
   ];
+  var CSL=null;
+  try{var _c=JSON.parse(localStorage.getItem('bh-csl')||'null');if(_c&&_c.length)CSL=_c}catch(e){}
   function mySlides(){return USER_SLIDES?(state.mySlides||[]):[]}
   function buildSlides(){
-    var key=state.profile.country+L()+(state.slidesVer||0);if(builtFor===key)return;builtFor=key;
+    var key=state.profile.country+L()+(state.slidesVer||0)+'|'+(CSL?CSL.map(function(c){return c.id+c.ord}).join(','):'');if(builtFor===key)return;builtFor=key;
     var tr=$('track'),dots=$('dots');tr.innerHTML='';dots.innerHTML='';
-    var s=HERO.map(function(h,i){return ['hero'+i,h[1],h[2],h[0],h[3]]}).concat(mySlides().map(function(c){return ['img:'+c.id,c.cap,c.cap,c.img]}));
+    var s=(CSL&&CSL.length?CSL.map(function(c,i){return ['cs'+i,c.bn||c.en,c.en||c.bn,c.img,'50% 55%']}):HERO.map(function(h,i){return ['hero'+i,h[1],h[2],h[0],h[3]]})).concat(mySlides().map(function(c){return ['img:'+c.id,c.cap,c.cap,c.img]}));
     s.forEach(function(it,i){
       var d=document.createElement('div');d.className='slide';
       d.innerHTML=(it[3]?'<img class="slimg" src="'+esc(it[3])+'" alt="'+esc(it[L()==='en'?2:1]||'')+'" decoding="async"'+(it[4]?' style="object-position:'+it[4]+'"':'')+'>':ART[it[0]](i))+(it[L()==='en'?2:1]?'<div class="cap">'+esc(it[L()==='en'?2:1])+'</div>':'');
@@ -2181,7 +2199,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   $('blkMail').addEventListener('click',function(){location.href='mailto:'+['Ifranulrahmanshanto111','gmail.com'].join('@')+'?subject=BazarHisab%20account'});
 
   // ---- ইউজারের দিক: অ্যাডমিনের বার্তা, চ্যাট, ব্লক-নজর ----
-  var xMe=null,xMsg=null,xChat=null,inbox=[],chatMsgs=[],inboxInit=false,chatInit=false;
+  var xMe=null,xMsg=null,xChat=null,xSl=null,inbox=[],chatMsgs=[],inboxInit=false,chatInit=false;
   function lsGet(k){try{return +localStorage.getItem(k)||0}catch(e){return 0}}
   function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
   function fmtT(t){var d=new Date(t),z=function(n){return ('0'+n).slice(-2)};return z(d.getDate())+'/'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes())}
@@ -2198,11 +2216,16 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
       if(chatInit&&now>was&&curView!=='Help'){try{playChime()}catch(e){}}
       chatMsgs=l;chatInit=true;renderChat();
     });
+    xSl=FB.watchSlides(function(l){
+      CSL=l;try{localStorage.setItem('bh-csl',JSON.stringify(l))}catch(e){}
+      try{buildSlides()}catch(e){}
+      if(ADM.tab==='slides')renderSlAdm();
+    });
     $('chatCard').hidden=false;
   }
   function stopExtras(){
-    try{xMe&&xMe()}catch(e){}try{xMsg&&xMsg()}catch(e){}try{xChat&&xChat()}catch(e){}
-    xMe=xMsg=xChat=null;inbox=[];chatMsgs=[];inboxInit=false;chatInit=false;
+    try{xMe&&xMe()}catch(e){}try{xMsg&&xMsg()}catch(e){}try{xChat&&xChat()}catch(e){}try{xSl&&xSl()}catch(e){}
+    xMe=xMsg=xChat=xSl=null;inbox=[];chatMsgs=[];inboxInit=false;chatInit=false;
     try{$('chatCard').hidden=true;$('admInbox').hidden=true;$('admBadge').hidden=true;$('helpDot').hidden=true}catch(e){}
   }
   function renderInbox(){
@@ -2239,9 +2262,10 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   function admDur(m){m=Math.round(m||0);return m>=60?Math.floor(m/60)+' ঘ '+(m%60)+' মি':m+' মি'}
   function admAgo(t){if(!t)return '—';var d=Math.floor((Date.now()-t)/60000);if(d<2)return 'এইমাত্র';if(d<60)return d+' মি আগে';if(d<1440)return Math.floor(d/60)+' ঘ আগে';return Math.floor(d/1440)+' দিন আগে'}
   function admTab(t){
-    ADM.tab=t;['dash','users','send','chat'].forEach(function(n){$('ap-'+n).hidden=(n!==t)});
+    ADM.tab=t;['dash','users','send','slides','chat'].forEach(function(n){$('ap-'+n).hidden=(n!==t)});
     [].forEach.call($('admTabs').children,function(b){b.classList.toggle('on',b.dataset.at===t)});
     if(t==='send')loadSent();
+    if(t==='slides')renderSlAdm();
   }
   $('admTabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)admTab(b.dataset.at)});
   function loadAdmin(){
@@ -2338,6 +2362,35 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     }).catch(function(){});
   }
   $('sdList').addEventListener('click',function(e){var a=e.target.closest('[data-del]');if(!a)return;e.preventDefault();if(confirm('বার্তাটি মুছবেন? ইউজারদের কাছ থেকেও মুছে যাবে।'))FB.adminDelMsg(a.dataset.del).then(loadSent)});
+  // স্লাইডার ছবি
+  function renderSlAdm(){
+    var l=CSL||[];
+    $('slHint').textContent=l.length?'এই ছবিগুলোই এখন হোম পেজে দেখাচ্ছে।':'এখনো কোনো ছবি যোগ করা হয়নি, তাই অ্যাপের ডিফল্ট ছবি দেখাচ্ছে। ছবি যোগ করলে শুধু আপনার ছবিগুলো দেখাবে।';
+    $('slList').innerHTML=l.map(function(c,i){return '<div class="minb" style="display:flex;gap:10px;align-items:center"><img src="'+esc(c.img)+'" style="width:84px;height:56px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0;font-size:13px">'+esc(c.bn||c.en||'(লেখা নেই)')+'</div><div style="display:flex;flex-direction:column;gap:4px"><button type="button" class="adm-btn" data-up="'+i+'" '+(i?'':'disabled')+'>↑</button><button type="button" class="adm-btn" data-sd="'+esc(c.id)+'">🗑</button></div></div>'}).join('');
+  }
+  $('slList').addEventListener('click',function(e){
+    var d=e.target.closest('[data-sd]'),u=e.target.closest('[data-up]');
+    if(d){if(confirm('ছবিটি মুছবেন? সবার হোম পেজ থেকে চলে যাবে।'))FB.slideDel(d.dataset.sd).catch(function(){$('slRes').textContent='মোছা যায়নি। Rules Publish করেছেন কি?'})}
+    if(u){var i=+u.dataset.up,a=CSL[i],b=CSL[i-1];FB.slideOrd(a.id,b.ord).then(function(){return FB.slideOrd(b.id,a.ord)}).catch(function(){})}
+  });
+  function slResize(file,cb,err){
+    var r=new FileReader();r.onerror=err;r.onload=function(){var im=new Image();im.onerror=err;im.onload=function(){
+      var w=1000,sc=Math.min(1,w/im.width),cw=Math.round(im.width*sc),ch=Math.round(im.height*sc),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+      cv.getContext('2d').drawImage(im,0,0,cw,ch);var q=0.74,o=cv.toDataURL('image/jpeg',q);
+      while(o.length>700000&&q>0.35){q-=0.08;o=cv.toDataURL('image/jpeg',q)}
+      cb(o)};im.src=r.result};r.readAsDataURL(file);
+  }
+  $('slAdd').addEventListener('click',function(){
+    var f=$('slFile').files[0],res=$('slRes'),btn=this;
+    if(!f){res.textContent='আগে একটা ছবি বাছাই করুন।';return}
+    btn.disabled=true;res.textContent='ছবি তৈরি হচ্ছে…';
+    slResize(f,function(data){
+      if(data.length>900000){res.textContent='ছবিটা অনেক বড়। অন্য ছবি দিন।';btn.disabled=false;return}
+      FB.slideAdd(data,$('slBn').value.trim(),$('slEn').value.trim()).then(function(){
+        res.textContent='✅ যোগ হয়েছে';$('slFile').value='';$('slBn').value='';$('slEn').value='';
+      }).catch(function(){res.textContent='যোগ করা যায়নি। Rules Publish করেছেন কি?'}).then(function(){btn.disabled=false});
+    },function(){res.textContent='ছবি পড়া যায়নি।';btn.disabled=false});
+  });
   // চ্যাট
   function renderChList(){
     var l=ADM.chats;
