@@ -823,7 +823,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       scanHelp:'যে জিনিস হিসাবে রাখতে চান না, "বাদ দিন" চাপুন। দাম ভুল হলে ঠিক করে লিখুন।',scanTotal:'মোট',scanPrinted:'বিলে ছাপা মোট: {0}',
       remove2:'বাদ দিন',scanSave:'তালিকা যোগ করুন',scanBack:'ফিরে যান',
       scanNA:'এই নমুনায় ছবি পড়া চালু নেই। আসল ওয়েবসাইটে এটা কাজ করবে। নিচের "নমুনা বিল" দিয়ে দেখতে পারেন।',
-      scanFail:'বিল পড়া গেল না। পরিষ্কার ছবি দিয়ে আবার চেষ্টা করুন।',scanNoPerm:'ছবি পড়ার অনুমতি দেওয়া হয়নি।',scanEmpty:'বিলে কোনো পণ্য পাওয়া যায়নি।',
+      scanOff:'ছবি পড়ার প্রোগ্রাম নামানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',scanFail:'বিল পড়া গেল না। পরিষ্কার ছবি দিয়ে আবার চেষ্টা করুন।',scanNoPerm:'ছবি পড়ার অনুমতি দেওয়া হয়নি।',scanEmpty:'বিলে কোনো পণ্য পাওয়া যায়নি।',
       authTag:'প্রবাসে আপনার আয়-ব্যয়ের হিসাব',
       groupDefault:'আমার গ্রুপ',newGroup:'নতুন গ্রুপ শুরু করুন',newGroupT:'নতুন গ্রুপ',gNameL:'গ্রুপের নাম (ঐচ্ছিক)',phGName:'যেমন রুম ১২',gStartL:'কবে থেকে খরচ শুরু',startGroup:'গ্রুপ শুরু করুন',
       grpRule:'গ্রুপ শুরুর তারিখ থেকে এক মাস চলবে। তার আগে শেষ করতে চাইলে "গ্রুপ শেষ করুন" চাপুন। শেষ হলে সব হিসাব হিস্ট্রিতে থেকে যাবে।',
@@ -869,7 +869,7 @@ delT:'অ্যাকাউন্ট মুছে ফেলুন',delNote:'চ�
       scanHelp:'Tap "Remove" on items you do not want to count. Fix any wrong price.',scanTotal:'Total',scanPrinted:'Total printed on the bill: {0}',
       remove2:'Remove',scanSave:'Add these items',scanBack:'Go back',
       scanNA:'Reading photos is not turned on in this sample. It will work in the real website. You can try the sample bill below.',
-      scanFail:'Could not read the bill. Try again with a clearer photo.',scanNoPerm:'Permission to read the photo was not given.',scanEmpty:'No items were found on the bill.',
+      scanOff:'Could not download the reader. Check your internet and try again.',scanFail:'Could not read the bill. Try again with a clearer photo.',scanNoPerm:'Permission to read the photo was not given.',scanEmpty:'No items were found on the bill.',
       authTag:'Track your income and spending abroad',
       groupDefault:'My group',newGroup:'Start a new group',newGroupT:'New group',gNameL:'Group name (optional)',phGName:'e.g. Room 12',gStartL:'Costs start from',startGroup:'Start group',
       grpRule:'A group runs for one month from its start date. To finish earlier, tap "End group". When it ends, all its records stay in history.',
@@ -1768,6 +1768,61 @@ delT:'Delete account',delNote:'You can permanently delete your account and all y
   }
   function scanError(msg){$('scanErrT').textContent=msg;showPane('err')}
   var SCANPROMPT='This is a photo of a shop receipt, probably from Malaysia (Malay or English). List only the items that were bought. Skip subtotal, tax, rounding, change, payment and card lines. Reply with only a JSON object like {"items":[{"orig":"name as printed","en":"short English name","bn":"short Bengali name in Bengali script","price":12.5}],"total":61.4}. price is the final amount for that line as a number. Keep brand names as brand names, written in Bengali script in "bn". "total" is the total printed on the receipt, or null if you cannot see it. No other text.';
+  // ---- বিনামূল্যের ছবি পড়া (Tesseract.js, ফোনেই চলে) ----
+  var ocrWorker=null,ocrStop=false;
+  function loadTess(){
+    if(window.Tesseract)return Promise.resolve();
+    return new Promise(function(ok,no){var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=ok;sc.onerror=function(){no(new Error('load'))};document.head.appendChild(sc)});
+  }
+  function prepImg(file){
+    return new Promise(function(ok,no){
+      var url=URL.createObjectURL(file),im=new Image();
+      im.onload=function(){
+        var m=1800,r=Math.min(1,m/Math.max(im.width,im.height)),w=Math.round(im.width*r),h=Math.round(im.height*r);
+        var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(im,0,0,w,h);
+        try{var d=x.getImageData(0,0,w,h),p=d.data,lo=255,hi=0,i,g;
+          for(i=0;i<p.length;i+=4){g=(p[i]*0.3+p[i+1]*0.59+p[i+2]*0.11);p[i]=p[i+1]=p[i+2]=g;if(g<lo)lo=g;if(g>hi)hi=g}
+          var k=hi>lo?255/(hi-lo):1;for(i=0;i<p.length;i+=4){g=(p[i]-lo)*k;p[i]=p[i+1]=p[i+2]=g}
+          x.putImageData(d,0,0)}catch(e){}
+        URL.revokeObjectURL(url);c.toBlob(function(b){b?ok(b):no(new Error('img'))},'image/png');
+      };
+      im.onerror=function(){URL.revokeObjectURL(url);no(new Error('img'))};im.src=url;
+    });
+  }
+  var SKIP=/\b(sub\s*-?\s*total|total|tax|gst|sst|service|round|change|cash|visa|master|card|debit|credit|tender|payment|paid|balance|discount|invoice|receipt|tel|phone|date|time|cashier|thank|qty|amount|jumlah|baki|tunai|terima)\b/i;
+  function parseReceipt(text){
+    var items=[],total=0,lines=String(text||'').split(/\n+/);
+    lines.forEach(function(ln){
+      ln=ln.replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim();if(ln.length<4)return;
+      var m=ln.match(/(\d{1,5}[.,]\d{2})\s*[A-Za-z]{0,2}\s*$/);if(!m)return;
+      var price=parseFloat(m[1].replace(',','.'));if(!(price>0))return;
+      var name=ln.slice(0,m.index).replace(/^[\s\d.xX*@-]{0,6}(?=[A-Za-z])/,'').replace(/[\s.:=@*-]+$/,'').trim();
+      if(/^\s*(grand\s*)?total\b|^\s*amount\s*due|^\s*jumlah/i.test(ln)){if(price>total)total=price;return}
+      if(SKIP.test(name)||name.length<2||!/[A-Za-z]/.test(name))return;
+      items.push({orig:name,en:name,bn:'',price:price});
+    });
+    return {items:items,total:total};
+  }
+  async function ocrScan(file){
+    ocrStop=false;
+    var busy=document.querySelector('#scanBusy span');
+    try{
+      if(busy)busy.textContent='ছবি পড়ার প্রোগ্রাম নামানো হচ্ছে… (প্রথমবার একটু সময় লাগে)';
+      await loadTess();
+      if(ocrStop)return;
+      var blob=await prepImg(file);
+      ocrWorker=await Tesseract.createWorker('eng',1,{logger:function(m){if(busy&&m&&m.status==='recognizing text')busy.textContent='পড়া হচ্ছে… '+Math.round((m.progress||0)*100)+'%'}});
+      var r=await ocrWorker.recognize(blob);
+      var w=ocrWorker;ocrWorker=null;try{await w.terminate()}catch(e){}
+      if(ocrStop)return;
+      var res=parseReceipt(r&&r.data&&r.data.text);
+      if(!res.items.length){scanError(T('scanEmpty'));return}
+      startRows(res.items,res.total,false);
+    }catch(e){
+      if(ocrStop)return;
+      scanError(e&&e.message==='load'?T('scanOff'):T('scanFail'));
+    }finally{if(busy)busy.textContent=T('scanBusy2')}
+  }
   async function scanFile(file){
     if(!file)return;
     showPane('busy');
@@ -1775,7 +1830,7 @@ delT:'Delete account',delNote:'You can permanently delete your account and all y
     try{
       var sample=(window.claude&&claude.use)?await claude.use('sample'):null;
       var caps=sample?await sample.limits().catch(function(){return null}):null;
-      if(!sample||!caps||!caps.images){scanError(T('scanNA'));return}
+      if(!sample||!caps||!caps.images){await ocrScan(file);return}
       var data=await sample.json(SCANPROMPT,{images:[file],modelTier:'default',signal:scanCtl.signal,cache:false});
       var items=(data&&Array.isArray(data.items)?data.items:[]).filter(function(x){return x&&Number(x.price)>0});
       if(!items.length){scanError(T('scanEmpty'));return}
@@ -1790,7 +1845,7 @@ delT:'Delete account',delNote:'You can permanently delete your account and all y
   $('camIn').addEventListener('change',function(){scanFile(this.files&&this.files[0])});
   $('galIn').addEventListener('change',function(){scanFile(this.files&&this.files[0])});
   $('demoScan').addEventListener('click',function(){startRows(DEMOBILL,61.4,true)});
-  $('scanAbort').addEventListener('click',function(){if(scanCtl)scanCtl.abort();showPane('form')});
+  $('scanAbort').addEventListener('click',function(){ocrStop=true;if(ocrWorker){try{ocrWorker.terminate()}catch(e){}ocrWorker=null}if(scanCtl)scanCtl.abort();showPane('form')});
   $('scanErrBack').addEventListener('click',function(){showPane('form')});
   $('scanBack2').addEventListener('click',function(){showPane('form')});
   $('scanSave').addEventListener('click',function(){
