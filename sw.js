@@ -22,7 +22,7 @@ self.addEventListener('push', function (e) {
       }
     } catch (err) { /* ফেল করলেও সাধারণ বার্তা দেখাবে */ }
     await self.registration.showNotification('🔔 BazarHisab', {
-      body: body, tag: tag, renotify: true, requireInteraction: true,
+      body: body, tag: tag, renotify: true, requireInteraction: true, vibrate: [600, 200, 600, 200, 600, 200, 900], silent: false,
       icon: 'icon-192.png', badge: 'icon-192.png', data: { url: './' }
     });
   })());

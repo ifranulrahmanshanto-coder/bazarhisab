@@ -65,13 +65,13 @@ button,input,select{font:inherit;color:inherit}
 .slider{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
 .track::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;position:relative;aspect-ratio:16/8.5}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;position:relative;aspect-ratio:16/10}
 .slide svg{width:100%;height:100%;display:block}
-.cap{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-weight:600;font-size:15px}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-weight:700;font-size:19px;line-height:1.35;text-shadow:0 1px 6px rgba(0,0,0,.55)}
 .dots{position:absolute;right:12px;top:10px;display:flex;gap:5px}
-.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 4px rgba(0,0,0,.55)}
 .dots i.on{background:#fff}
-.sample{position:absolute;left:10px;top:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.4);border-radius:6px;padding:1px 7px}
+.sample{position:absolute;left:10px;top:8px;font-size:12px;font-weight:700;letter-spacing:.3px;color:#fff;background:rgba(16,69,38,.78);border-radius:8px;padding:2px 9px}
 /* দুটি আলাদা অংশ */
 .sec{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .sec.g{border-top-color:var(--group)}
@@ -337,7 +337,7 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
       <div class="nbar" id="nbar" hidden data-go="notif"></div>
       <div class="slider">
         <div class="track" id="track"></div>
-        <span class="sample" data-i="sample"></span>
+        <span class="sample">BazarHisab</span>
         <div class="dots" id="dots"></div>
       </div>
 
@@ -523,7 +523,7 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
             <div class="field"><label for="rDate" data-i="remDate"></label><input id="rDate" type="date"></div>
             <div class="field"><label for="rTime" data-i="remTime"></label><input id="rTime" type="time"></div>
           </div>
-          <div class="field"><label for="rEvery" data-i="remRepeat"></label><select id="rEvery"><option value="1" data-n="1"></option><option value="5" data-n="5" selected></option><option value="10" data-n="10"></option></select></div>
+          <div class="field"><label for="rEvery" data-i="remRepeat"></label><select id="rEvery"><option value="1" data-n="1" selected></option><option value="5" data-n="5"></option><option value="10" data-n="10"></option></select></div>
           <div class="field"><label data-i="remForWho"></label><div class="seg2" role="group"><button type="button" id="rScP" aria-pressed="true" data-i="remMine"></button><button type="button" id="rScG" aria-pressed="false" data-i="remGroupBtn"></button></div><p class="note" id="rScNote"></p></div>
           <button type="button" class="bigbtn" id="rSet" data-i="remSet"></button>
           <p class="note" id="rMsg" role="status"></p>
@@ -566,7 +566,7 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
         <button type="button" class="ghost" id="profOut" data-i="logOut"></button>
         <p class="note" data-i="localNote"></p>
       </section>
-      <section class="card" id="slideCard">
+      <section class="card" id="slideCard" hidden>
         <h2 data-i="slT"></h2>
         <p class="note" data-i="slNote"></p>
         <div class="field"><label for="slCap" data-i="slCapL"></label><input id="slCap" type="text" maxlength="60" data-ph="slCapPh" autocomplete="off"></div>
@@ -995,14 +995,23 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   var BDS=[['parliament','জাতীয় সংসদ ভবন, ঢাকা (বাংলাদেশ)','National Parliament House, Dhaka (Bangladesh)'],['shatgombuj','ষাট গম্বুজ মসজিদ, বাগেরহাট (বাংলাদেশ)','Sixty Dome Mosque, Bagerhat (Bangladesh)'],['coxs','কক্সবাজার সমুদ্রসৈকত (বাংলাদেশ)',"Cox's Bazar beach (Bangladesh)"],['tea','শ্রীমঙ্গলের চা-বাগান (বাংলাদেশ)','Tea gardens of Sreemangal (Bangladesh)']];
   var builtFor=null,slideTimer=null;
   function defSlides(){return COUNTRIES[state.profile.country].s.concat(state.profile.country==='BD'?[]:BDS)}
-  function mySlides(){return state.mySlides||[]}
+  /* হোম পেজের ছবি: শুধু অ্যাডমিন (রিপোর ফাইল) বদলাতে পারেন। ব্যবহারকারীর ছবি যোগ বন্ধ।
+     ভবিষ্যতে অ্যাডমিন চালু করতে চাইলে নিচের USER_SLIDES = true করবেন। */
+  var USER_SLIDES=false;
+  var HERO=[
+    ['hero1.jpg','খুব সহজে আপনি হিসাব করতে পারেন','Keep your accounts the easy way','50% 55%'],
+    ['hero2.jpg','দেশ থেকে দূরে থেকেও প্রতিটি খরচের হিসাব হাতের মুঠোয়','Far from home, every expense is in your hands','50% 62%'],
+    ['hero3.jpg','বাজার থেকে মাসের শেষ, সব খরচ এক জায়গায়','From the daily market to month end, all in one place','50% 72%'],
+    ['hero4.jpg','বন্ধুদের সাথে যৌথ হিসাব, কোনো ঝামেলা নেই','Shared accounts with friends, no hassle','50% 78%']
+  ];
+  function mySlides(){return USER_SLIDES?(state.mySlides||[]):[]}
   function buildSlides(){
     var key=state.profile.country+L()+(state.slidesVer||0);if(builtFor===key)return;builtFor=key;
     var tr=$('track'),dots=$('dots');tr.innerHTML='';dots.innerHTML='';
-    var s=mySlides().map(function(c){return ['img:'+c.id,c.cap,c.cap,c.img]}).concat(defSlides().filter(function(it){return (state.slidesHidden||[]).indexOf(it[0])<0}));
+    var s=HERO.map(function(h,i){return ['hero'+i,h[1],h[2],h[0],h[3]]}).concat(mySlides().map(function(c){return ['img:'+c.id,c.cap,c.cap,c.img]}));
     s.forEach(function(it,i){
       var d=document.createElement('div');d.className='slide';
-      d.innerHTML=(it[3]?'<img class="slimg" src="'+esc(it[3])+'" alt="">':ART[it[0]](i))+(it[L()==='en'?2:1]?'<div class="cap">'+esc(it[L()==='en'?2:1])+'</div>':'');
+      d.innerHTML=(it[3]?'<img class="slimg" src="'+esc(it[3])+'" alt="'+esc(it[L()==='en'?2:1]||'')+'" decoding="async"'+(it[4]?' style="object-position:'+it[4]+'"':'')+'>':ART[it[0]](i))+(it[L()==='en'?2:1]?'<div class="cap">'+esc(it[L()==='en'?2:1])+'</div>':'');
       tr.appendChild(d);
       var dot=document.createElement('i');if(i===0)dot.className='on';dots.appendChild(dot);
     });
@@ -1254,12 +1263,12 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
   var audioCtx=null,alarmTimer=null,titleTimer=null,baseTitle='';
   function unlockAudio(){try{if(!audioCtx){var C=window.AudioContext||window.webkitAudioContext;if(C)audioCtx=new C()}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()}catch(e){}}
   ['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,unlockAudio,{passive:true})});
-  function beep(freq,t0,dur){
+  function beep(freq,t0,dur,type,vol){
     if(!audioCtx)return;var o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.type='sine';o.frequency.value=freq;o.connect(g);g.connect(audioCtx.destination);
-    var t=audioCtx.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.start(t);o.stop(t+dur+.05);
+    o.type=type||'sine';o.frequency.value=freq;o.connect(g);g.connect(audioCtx.destination);
+    var t=audioCtx.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.start(t);o.stop(t+dur+.05);
   }
-  function playChime(){unlockAudio();for(var i=0;i<3;i++){beep(880,i*.5,.25);beep(1175,i*.5+.22,.25)}try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,300])}catch(e){}}
+  function playChime(){unlockAudio();for(var i=0;i<8;i++){beep(i%2?1568:1047,i*.34,.3,'square',.9)}try{if(navigator.vibrate)navigator.vibrate([600,200,600,200,600,200,900])}catch(e){}}
   function rems(){if(!state)return [];if(!state.reminders)state.reminders=[];return state.reminders}
   function ringing(){return rems().filter(function(r){return r.status==='ring'})}
   function notifState(){return ('Notification' in window)?Notification.permission:'na'}
@@ -1312,7 +1321,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     $('pushTest').hidden=(st!=='on');
   }
   function fireNotif(r){
-    try{if(notifState()==='granted'){var n=new Notification(T('remAlarmT'),{body:r.text,tag:'rem-'+r.id,renotify:true,requireInteraction:true});n.onclick=function(){window.focus();n.close()}}}catch(e){}
+    try{if(notifState()==='granted'){var n=new Notification(T('remAlarmT'),{body:r.text,tag:'rem-'+r.id,renotify:true,requireInteraction:true,vibrate:[600,200,600,200,600,200,900]});n.onclick=function(){window.focus();n.close()}}}catch(e){}
   }
   function showAlarm(){
     var rs=ringing();
@@ -2218,6 +2227,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     $('slList').innerHTML=h;
   }
   function slChanged(){state.slidesVer=(state.slidesVer||0)+1;save();builtFor=null;buildSlides();renderSlideMgr()}
+  if(USER_SLIDES)$('slideCard').hidden=false;
   $('slAdd').addEventListener('click',function(){if(mySlides().length>=10){$('slMsg').textContent=T('slMax');return}$('slIn').value='';$('slIn').click()});
   $('slIn').addEventListener('change',function(){
     var f=this.files&&this.files[0];if(!f)return;
