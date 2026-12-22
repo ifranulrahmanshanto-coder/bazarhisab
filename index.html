@@ -509,6 +509,16 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
     </section>
 
     <!-- হেল্প -->
+    <section id="vAdmin" class="view" hidden>
+      <button class="back" data-go="home" data-i="back"></button>
+      <section class="card"><h2>Admin</h2>
+        <p class="note" id="admMsg"></p>
+        <div class="totalbar"><span>মোট ব্যবহারকারী / Total users</span><span id="admCount">–</span></div>
+        <div class="totalbar"><span>গত ৭ দিনে নতুন / New in 7 days</span><span id="admWeek">–</span></div>
+        <div id="admList"></div>
+        <button type="button" class="ghost" id="admReload">Reload</button>
+      </section>
+    </section>
     <section id="vHelp" class="view" hidden>
       <button type="button" class="back" data-go="home" data-i="back"></button>
       <section class="card"><h2 data-i="helpT"></h2><div id="helpList"></div></section>
@@ -616,6 +626,7 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
   <button class="mi" type="button" id="menuLang"><span data-i="langSet"></span><small data-i="langSwitch"></small></button>
   <button class="mi" type="button" data-go="profile"><span data-i="profileT"></span></button>
   <button class="mi" type="button" data-go="help"><span data-i="helpT"></span></button>
+  <button class="mi" type="button" data-go="admin" id="admMenu" hidden><span>Admin</span></button>
   <button class="mi" type="button" id="menuOut"><span data-i="logOut"></span></button>
 </nav>
 
@@ -712,6 +723,10 @@ if(window.BH.online){
         if(this.provider()==='google'){await Au.reauthenticateWithPopup(u,new Au.GoogleAuthProvider())}
         else{await Au.reauthenticateWithCredential(u,Au.EmailAuthProvider.credential(u.email,pass))}
         try{await u.getIdToken(true)}catch(e){}
+      },
+      async adminUsers(){
+        const q=await Fs.getDocs(Fs.collection(db,'users'));
+        return q.docs.map(d=>{const x=d.data();let t=0;try{t=x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0}catch(e){}return {name:x.name||'',country:x.country||'',pid:x.publicId||'',t:t}});
       },
       async leaveGroup(gid,uid){
         const ref=Fs.doc(db,'groups',gid),s=await Fs.getDoc(ref);if(!s.exists())return;const g=s.data();
@@ -1273,6 +1288,7 @@ delT:'Delete account',delNote:'You can permanently delete your account and all y
     renderNbar();
     renderInvites();
     if(curView==='Help')renderHelp();
+    if(curView==='Admin')loadAdmin();
     if(curView==='Profile'){$('pfName').value=state.profile.name;$('pfCountry').value=state.profile.country;$('pfLang').value=L();renderSlideMgr();$('delCard').hidden=!(ONLINE&&FB&&cloudUid)}
   }
   function show(v){
@@ -1299,7 +1315,7 @@ delT:'Delete account',delNote:'You can permanently delete your account and all y
     });
   }
   function closeAll(){$('scrim').hidden=true;$('drawer').hidden=true;$('sheet').hidden=true}
-  var MAP={home:'Home',auth:'Auth',pPage:'PPage',gPage:'GPage',person:'Person',history:'History',profile:'Profile',remind:'Remind',help:'Help',notif:'Notif'};
+  var MAP={home:'Home',auth:'Auth',pPage:'PPage',gPage:'GPage',person:'Person',history:'History',profile:'Profile',remind:'Remind',help:'Help',admin:'Admin',notif:'Notif'};
   document.addEventListener('click',function(e){var t=e.target.closest('[data-tg]');if(t){var x=$(t.dataset.tg),o=x.hidden;x.hidden=!o;t.setAttribute('aria-expanded',o?'true':'false');return}var h=e.target.closest('[data-hist]');if(h){histScope=h.dataset.hist;hFrom=null;hTo=null;show('History')}});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b&&MAP[b.dataset.go])show(MAP[b.dataset.go])});
 
@@ -1481,7 +1497,7 @@ delT:'Delete account',delNote:'You can permanently delete your account and all y
   $('rScG').addEventListener('click',function(){if(!this.disabled){rScope='group';renderRemind()}});
   function setLang(l){PREF=l;try{localStorage.setItem('probashi-lang',l)}catch(e){}if(state){state.lang=l;save()}applyLang();renderAll()}
   $('menuLang').addEventListener('click',function(){closeAll();setLang(L()==='bn'?'en':'bn')});
-  $('menuBtn').addEventListener('click',function(){$('scrim').hidden=false;$('drawer').hidden=false});
+  $('menuBtn').addEventListener('click',function(){$('admMenu').hidden=!isAdminUser();$('scrim').hidden=false;$('drawer').hidden=false});
   $('scrim').addEventListener('click',closeAll);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
   $('whoBtn').addEventListener('click',function(){show('Profile')});
@@ -2017,6 +2033,22 @@ delT:'Delete account',delNote:'You can permanently delete your account and all y
       try{startSync()}catch(x){}
     });
   });
+
+  // ---- অ্যাডমিন (শুধু মালিক; Firestore নিয়মও যাচাই করে) ----
+  var ADMIN_MAIL=['ifranulrahmanshanto','gmail.com'].join('@');
+  function isAdminUser(){return !!(ONLINE&&FB&&cloudUid&&state&&state.profile&&String(state.profile.email||'').toLowerCase()===ADMIN_MAIL)}
+  function loadAdmin(){
+    if(!isAdminUser()){show('Home');return}
+    $('admMsg').textContent='…';
+    FB.adminUsers().then(function(l){
+      l.sort(function(a,b){return b.t-a.t});
+      var wk=Date.now()-7*86400000;
+      $('admCount').textContent=l.length;$('admWeek').textContent=l.filter(function(x){return x.t>wk}).length;
+      $('admList').innerHTML=l.slice(0,100).map(function(x){return '<div class="owe"><span>'+esc(x.name||'—')+' · '+esc(x.country)+'<br><small class="note">'+esc(x.pid)+(x.t?' · '+new Date(x.t).toISOString().slice(0,10):'')+'</small></span></div>'}).join('');
+      $('admMsg').textContent='';
+    }).catch(function(){$('admMsg').textContent='পড়া যায়নি। Firebase Rules (v3) Publish করা আছে কি দেখুন।'});
+  }
+  $('admReload').addEventListener('click',loadAdmin);
 
   // ---- সাহায্য পাতা ----
   var FAQ=[
