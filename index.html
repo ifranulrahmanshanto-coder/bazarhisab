@@ -1294,7 +1294,7 @@ delT:'Delete account',delNote:'You can permanently delete your account and all y
   }
   function show(v){
     curView=v;
-    ['Auth','Home','PPage','GPage','Person','History','Profile','Remind','Help','Notif'].forEach(function(n){$('v'+n).hidden=(n!==v)});
+    ['Auth','Home','PPage','GPage','Person','History','Profile','Remind','Help','Admin','Notif'].forEach(function(n){$('v'+n).hidden=(n!==v)});
     document.querySelector('header.top').style.display=(v==='Auth')?'none':'';
     closeAll();window.scrollTo(0,0);renderAll();setupReveal(v);
   }
