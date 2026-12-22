@@ -92,6 +92,55 @@ button,input,select{font:inherit;color:inherit}
 .tile b{font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tile.inc{border-left-color:var(--inc)}.tile.exp{border-left-color:var(--exp)}.tile.sav{border-left-color:var(--sav)}.tile.rem{border-left-color:var(--rem)}
 .faq{border-bottom:1px solid var(--line,#ddd);padding:6px 0}.faq summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:40px}.faq p{margin:2px 0 8px}
+
+.adm{max-width:720px;width:100%;margin:0 auto}
+.adm-hero{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#000));color:var(--accent-ink);border-radius:20px;padding:18px 18px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.adm-hero b{font-size:19px;display:block}.adm-hero small{opacity:.8}
+.adm-hero .lg{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:24px;flex:none}
+.adm-tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:12px;position:sticky;top:0;z-index:5}
+.adm-tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13px;padding:9px 2px;border-radius:12px;position:relative;min-height:42px}
+.adm-tabs button.on{background:var(--accent);color:var(--accent-ink)}
+.adm-tabs i{position:absolute;top:5px;right:8px;width:9px;height:9px;border-radius:50%;background:#e5484d}
+.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.adm-st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.adm-st small{color:var(--muted);font-size:12.5px;display:block}.adm-st b{font-size:26px;display:block;margin-top:2px;line-height:1.2}
+.adm-st.a{border-left:4px solid var(--gold)}.adm-st.b{border-left:4px solid var(--inc)}.adm-st.c{border-left:4px solid var(--exp)}.adm-st.d{border-left:4px solid #6c8ef5}
+.adm-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.adm-card h3{margin:0 0 10px;font-size:15px}
+.adm-bars{display:flex;align-items:flex-end;gap:5px;height:90px}
+.adm-bars div{flex:1;background:linear-gradient(var(--gold),color-mix(in srgb,var(--gold) 50%,var(--accent)));border-radius:5px 5px 0 0;min-height:3px;position:relative}
+.adm-bars div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted)}
+.adm-lbl{display:flex;gap:5px;margin-top:4px}.adm-lbl span{flex:1;text-align:center;font-size:10px;color:var(--muted)}
+.adm-search{display:flex;gap:8px;margin-bottom:8px}.adm-search input{flex:1;min-width:0}
+.adm-chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.adm-chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;padding:7px 12px;border-radius:999px}
+.adm-chips button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.adm-u{display:flex;gap:11px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin-bottom:8px;width:100%;text-align:left;font:inherit;color:var(--ink)}
+.adm-u .av{width:42px;height:42px;border-radius:50%;background:var(--gold);color:#1d1700;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.adm-u .m{min-width:0;flex:1}.adm-u .m b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-u .m small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;flex:none}
+.pill.active{background:color-mix(in srgb,var(--inc) 20%,transparent);color:var(--inc)}.pill.hold{background:color-mix(in srgb,var(--gold) 25%,transparent);color:var(--rem)}.pill.blocked{background:color-mix(in srgb,#e5484d 20%,transparent);color:#e5484d}
+.adm-sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.adm-sheet>div{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px 26px}
+.adm-kv{display:grid;grid-template-columns:110px 1fr;gap:7px 10px;font-size:14px;margin:12px 0}.adm-kv span{color:var(--muted)}.adm-kv b{font-weight:600;word-break:break-all}
+.adm-act{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.adm-act button,.adm-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:11px 6px;border-radius:12px;font-size:13.5px;min-height:44px}
+.adm-act .ok{border-color:var(--inc);color:var(--inc)}.adm-act .hd{border-color:var(--gold);color:var(--rem)}.adm-act .bl{border-color:#e5484d;color:#e5484d}
+.adm-btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);width:100%}
+.adm-in{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;margin-bottom:8px}
+textarea.adm-in{min-height:90px;resize:vertical}
+.chatbox{display:flex;flex-direction:column;gap:7px;max-height:340px;overflow:auto;padding:4px 2px;margin-bottom:8px}
+.cb{max-width:82%;padding:9px 12px;border-radius:16px;font-size:14.5px;line-height:1.45;word-break:break-word}
+.cb small{display:block;font-size:10.5px;opacity:.65;margin-top:3px}
+.cb.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:5px}.cb.ot{align-self:flex-start;background:color-mix(in srgb,var(--gold) 22%,var(--card));border:1px solid var(--line);border-bottom-left-radius:5px}
+.chatin{display:flex;gap:8px}.chatin input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit}
+.chatin button{border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;border-radius:12px;padding:0 18px}
+.minb{border-left:4px solid var(--gold);background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.minb b{display:block}.minb small{color:var(--muted)}
+#blockScr{position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--ink);display:grid;place-items:center;padding:24px;text-align:center}
+#blockScr>div{max-width:420px}#blockScr .ic{font-size:56px}
+.bdgd{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5484d;margin-left:8px;vertical-align:middle}
 .linkbtn{border:0;background:transparent;color:var(--accent);font-weight:600;cursor:pointer;text-align:left;padding:6px 0;min-height:40px}
 .sec.g .linkbtn{color:var(--group)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -501,6 +550,10 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
         <button type="button" class="bigbtn" data-go="remind" data-i="nbOpenNew" style="margin-top:12px"></button>
         <p class="note" data-i="nbNote" style="margin-top:10px"></p>
       </section>
+      <section class="card" id="admInbox" hidden>
+        <h2>📣 অ্যাডমিনের বার্তা</h2>
+        <div id="admInboxList"></div>
+      </section>
       <section class="card" id="pushCard" hidden>
         <h2 data-i="pushT"></h2>
         <p class="note" id="pushMsg" role="status"></p>
@@ -512,20 +565,67 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
     <!-- হেল্প -->
     <section id="vAdmin" class="view" hidden>
       <button class="back" data-go="home" data-i="back"></button>
-      <section class="card"><h2>Admin</h2>
-        <p class="note" id="admMsg"></p>
-        <div class="totalbar"><span>মোট ব্যবহারকারী / Total users</span><span id="admCount">–</span></div>
-        <div class="totalbar"><span>গত ৭ দিনে নতুন / New in 7 days</span><span id="admWeek">–</span></div>
-        <div class="totalbar"><span>গত ৭ দিনে সক্রিয় / Active in 7 days</span><span id="admActive">–</span></div>
-        <div class="totalbar"><span>অফারের মেইলে রাজি / Opted in for offers</span><span id="admMkt">–</span></div>
-        <div class="field"><input id="admQ" type="search" placeholder="নাম বা ইমেইল খুঁজুন / Search"></div>
-        <div class="row2"><select id="admF"><option value="all">সবাই / All</option><option value="mkt">শুধু অফারে রাজি / Opted in</option><option value="idle">৭ দিন ঢোকেনি / Inactive 7d</option></select><button type="button" class="ghost" id="admCsv">CSV</button></div>
-        <div id="admList"></div>
-        <button type="button" class="ghost" id="admReload">Reload</button>
-      </section>
+      <div class="adm">
+        <div class="adm-hero"><div class="lg">🛡️</div><div><b>অ্যাডমিন প্যানেল</b><small>BazarHisab · নিয়ন্ত্রণ কেন্দ্র</small></div></div>
+        <div class="adm-tabs" id="admTabs">
+          <button type="button" data-at="dash" class="on">📊 সারাংশ</button>
+          <button type="button" data-at="users">👥 ইউজার</button>
+          <button type="button" data-at="send">📣 বার্তা</button>
+          <button type="button" data-at="chat">💬 চ্যাট<i id="admChatDot" hidden></i></button>
+        </div>
+        <p class="note" id="admMsg" role="status"></p>
+        <div id="ap-dash">
+          <div class="adm-grid">
+            <div class="adm-st a"><small>মোট ইউজার</small><b id="admCount">–</b></div>
+            <div class="adm-st b"><small>৭ দিনে সক্রিয়</small><b id="admActive">–</b></div>
+            <div class="adm-st d"><small>৭ দিনে নতুন</small><b id="admWeek">–</b></div>
+            <div class="adm-st c"><small>অফারে রাজি</small><b id="admMkt">–</b></div>
+            <div class="adm-st"><small>হোল্ড / ব্লক</small><b id="admBlk">–</b></div>
+            <div class="adm-st"><small>গড় ব্যবহার সময়</small><b id="admAvg">–</b></div>
+          </div>
+          <div class="adm-card"><h3>গত ১৪ দিনে নতুন সাইন-আপ</h3><div class="adm-bars" id="admBars"></div><div class="adm-lbl" id="admBarL"></div></div>
+          <div class="adm-card"><h3>দেশ অনুযায়ী</h3><div id="admCty"></div></div>
+          <button type="button" class="adm-btn" id="admReload" style="width:100%">🔄 নতুন করে আনুন</button>
+        </div>
+        <div id="ap-users" hidden>
+          <div class="adm-search"><input class="adm-in" id="admQ" type="search" placeholder="নাম, আইডি (SH-…), ইমেইল বা ফোন" style="margin:0"><button type="button" class="adm-btn" id="admCsv">⬇ CSV</button></div>
+          <div class="adm-chips" id="admChips"><button type="button" data-f="all" class="on">সবাই</button><button type="button" data-f="mkt">অফারে রাজি</button><button type="button" data-f="idle">৭ দিন ঢোকেনি</button><button type="button" data-f="hold">হোল্ড</button><button type="button" data-f="blocked">ব্লক</button></div>
+          <p class="note" id="admCnt"></p>
+          <div id="admList"></div>
+        </div>
+        <div id="ap-send" hidden>
+          <div class="adm-card">
+            <h3>নতুন বার্তা পাঠান</h3>
+            <select class="adm-in" id="sdTo"><option value="all">সব ইউজার</option><option value="one">নির্দিষ্ট একজন</option></select>
+            <div id="sdOneBox" hidden><input class="adm-in" id="sdOne" placeholder="আইডি (SH-…) বা ইমেইল লিখুন"><p class="note" id="sdWho"></p></div>
+            <input class="adm-in" id="sdTitle" maxlength="80" placeholder="শিরোনাম (ঐচ্ছিক)">
+            <textarea class="adm-in" id="sdText" maxlength="500" placeholder="বার্তা লিখুন"></textarea>
+            <label style="display:flex;gap:9px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="sdPush" checked style="width:20px;height:20px"> ফোনের লক-স্ক্রিনেও নোটিফিকেশন পাঠান</label>
+            <button type="button" class="adm-btn pri" id="sdGo">পাঠান</button>
+            <p class="note" id="sdRes" role="status"></p>
+          </div>
+          <div class="adm-card"><h3>পাঠানো বার্তা</h3><div id="sdList"></div></div>
+        </div>
+        <div id="ap-chat" hidden>
+          <div id="chList"></div>
+          <div id="chThread" hidden>
+            <button type="button" class="adm-btn" id="chBack">← সব চ্যাট</button>
+            <h3 id="chWho" style="margin:10px 0 6px"></h3>
+            <div class="chatbox" id="chMsgs" style="max-height:52vh"></div>
+            <div class="chatin"><input id="chIn" maxlength="500" placeholder="উত্তর লিখুন"><button type="button" id="chSend">পাঠান</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="adm-sheet" id="admSheet" hidden><div id="admSheetBody"></div></div>
     </section>
     <section id="vHelp" class="view" hidden>
       <button type="button" class="back" data-go="home" data-i="back"></button>
+      <section class="card" id="chatCard" hidden>
+        <h2 data-i="chatT"></h2>
+        <p class="note" data-i="chatN"></p>
+        <div class="chatbox" id="chatBox"></div>
+        <div class="chatin"><input id="chatIn" maxlength="500" data-ph="chatPh"><button type="button" id="chatSend" data-i="chatSend"></button></div>
+      </section>
       <section class="card"><h2 data-i="helpT"></h2><div id="helpList"></div></section>
       <section class="card"><h2 data-i="helpMailT"></h2><p class="note" data-i="helpMailN"></p><button type="button" class="primary" id="helpMail" data-i="helpMailB"></button><p class="note" style="margin-top:10px"><a href="terms.html" target="_blank" rel="noopener" data-i="lnkTerms"></a> · <a href="privacy.html" target="_blank" rel="noopener" data-i="lnkPriv"></a></p></section>
     </section>
@@ -615,7 +715,7 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
 
 <nav class="drawer" id="drawer" hidden>
   <div class="head"><span class="avatar" id="dAv"></span><div><b id="dName"></b><small id="dId"></small><br><button type="button" class="ghost" id="dCopy" data-i="copy" style="min-height:34px;padding:0 12px;margin-top:4px"></button></div></div>
-  <button class="mi" type="button" data-go="notif"><span data-i="notifT"></span><b class="nbadge" id="nBadge" hidden></b></button>
+  <button class="mi" type="button" data-go="notif"><span data-i="notifT"></span><b class="nbadge" id="nBadge" hidden></b><i class="bdgd" id="admBadge" hidden></i></button>
   <button class="mi grp" type="button" data-tg="mG" aria-expanded="false"><span data-i="menuGroup"></span><i class="chev">▾</i></button>
   <div class="sub" id="mG" hidden>
     <button class="mi" type="button" data-go="gPage"><span data-i="gTitle"></span></button>
@@ -630,7 +730,7 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
   <button class="mi" type="button" data-go="remind"><span data-i="remMenu"></span><small data-i="remMenuNote"></small></button>
   <button class="mi" type="button" id="menuLang"><span data-i="langSet"></span><small data-i="langSwitch"></small></button>
   <button class="mi" type="button" data-go="profile"><span data-i="profileT"></span></button>
-  <button class="mi" type="button" data-go="help"><span data-i="helpT"></span></button>
+  <button class="mi" type="button" data-go="help"><span data-i="helpT"></span><i class="bdgd" id="helpDot" hidden></i></button>
   <button class="mi" type="button" data-go="admin" id="admMenu" hidden><span>Admin</span></button>
   <button class="mi" type="button" id="menuOut"><span data-i="logOut"></span></button>
 </nav>
@@ -685,6 +785,8 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
   </div>
 </div>
 
+<div id="blockScr" hidden><div><div class="ic" id="blkIc">⛔</div><h2 id="blkT"></h2><p id="blkM" class="note"></p><p id="blkN" class="note"></p>
+<button type="button" class="primary" id="blkMail" style="margin-top:10px;width:100%">ইমেইলে যোগাযোগ</button><button type="button" class="ghost" id="blkOut" style="margin-top:10px;width:100%">লগআউট</button></div></div>
 <script>
 /* অনলাইন মোড শুধু আসল ওয়েবসাইট ঠিকানায় চালু হয়; অন্য জায়গায় (ফাইল/নমুনা) নমুনা মোডে চলে */
 window.BH={online:false,ready:false};
@@ -722,6 +824,25 @@ if(window.BH.online){
       },
       token:async()=>{try{return auth.currentUser?await auth.currentUser.getIdToken():null}catch(e){return null}},
       signOut:()=>Au.signOut(auth),
+      watchMe:(uid,cb)=>Fs.onSnapshot(Fs.doc(db,'users',uid),s=>cb(s.exists()?s.data():null),()=>{}),
+      adminSetStatus:(uid,st,note)=>Fs.updateDoc(Fs.doc(db,'users',uid),{status:st,statusNote:note||''}),
+      adminSend(to,title,text){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);return Fs.setDoc(Fs.doc(db,'adminMsgs',id),{to:to,title:title||'',text:text,at:Date.now()}).then(()=>id)},
+      async adminMsgs(){const q=await Fs.getDocs(Fs.collection(db,'adminMsgs'));return q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at)},
+      adminDelMsg:id=>Fs.deleteDoc(Fs.doc(db,'adminMsgs',id)),
+      watchAdminMsgs(uid,cb){let a=[],b=[];const f=()=>cb(a.concat(b).sort((x,y)=>y.at-x.at));
+        const u1=Fs.onSnapshot(Fs.query(Fs.collection(db,'adminMsgs'),Fs.where('to','==','all')),s=>{a=s.docs.map(d=>Object.assign({id:d.id},d.data()));f()},()=>{});
+        const u2=Fs.onSnapshot(Fs.query(Fs.collection(db,'adminMsgs'),Fs.where('to','==',uid)),s=>{b=s.docs.map(d=>Object.assign({id:d.id},d.data()));f()},()=>{});
+        return ()=>{u1();u2()}},
+      watchChat:(uid,cb)=>Fs.onSnapshot(Fs.collection(db,'chats',uid,'msgs'),s=>cb(s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((x,y)=>x.at-y.at)),()=>{}),
+      async sendChat(uid,text,meta,admin){
+        const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),now=Date.now();
+        await Fs.setDoc(Fs.doc(db,'chats',uid,'msgs',id),{from:admin?'admin':'user',text:text,at:now});
+        if(admin)await Fs.updateDoc(Fs.doc(db,'chats',uid),{last:text.slice(0,80),lastAt:now,unreadAdmin:false,unreadUser:true});
+        else await Fs.setDoc(Fs.doc(db,'chats',uid),{uid:uid,name:(meta&&meta.name)||'',pid:(meta&&meta.pid)||'',last:text.slice(0,80),lastAt:now,unreadAdmin:true,unreadUser:false});
+      },
+      watchAdminChats:cb=>Fs.onSnapshot(Fs.collection(db,'chats'),s=>cb(s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((x,y)=>(y.lastAt||0)-(x.lastAt||0))),()=>{}),
+      adminReadChat:uid=>Fs.updateDoc(Fs.doc(db,'chats',uid),{unreadAdmin:false}).catch(()=>{}),
+      userReadChat:uid=>Fs.updateDoc(Fs.doc(db,'chats',uid),{unreadUser:false}).catch(()=>{}),
       track:(uid,m,n)=>Fs.updateDoc(Fs.doc(db,'users',uid),{lastSeen:Fs.serverTimestamp(),mins:Fs.increment(m||0),sessions:Fs.increment(n||0)}),
       email(){const u=auth.currentUser;return u&&u.email?String(u.email).toLowerCase():''},
       provider(){const u=auth.currentUser;return u&&u.providerData&&u.providerData.some(p=>p.providerId==='google.com')?'google':'password'},
@@ -734,7 +855,7 @@ if(window.BH.online){
       async adminUsers(){
         const q=await Fs.getDocs(Fs.collection(db,'users'));
         const tm=v=>{try{return v&&v.toMillis?v.toMillis():(typeof v==='number'?v:0)}catch(e){return 0}};
-        return q.docs.map(d=>{const x=d.data();return {name:x.name||'',email:x.email||'',phone:x.phone||'',birth:x.birth||'',gender:x.gender||'',country:x.country||'',pid:x.publicId||'',t:tm(x.createdAt),seen:tm(x.lastSeen),sessions:x.sessions||0,mins:x.mins||0,mkt:!!x.mkt}});
+        return q.docs.map(d=>{const x=d.data();return {uid:d.id,status:x.status||'active',note:x.statusNote||'',name:x.name||'',email:x.email||'',phone:x.phone||'',birth:x.birth||'',gender:x.gender||'',country:x.country||'',pid:x.publicId||'',t:tm(x.createdAt),seen:tm(x.lastSeen),sessions:x.sessions||0,mins:x.mins||0,mkt:!!x.mkt}});
       },
       async leaveGroup(gid,uid){
         const ref=Fs.doc(db,'groups',gid),s=await Fs.getDoc(ref);if(!s.exists())return;const g=s.data();
@@ -855,7 +976,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       inviteSent:'অনুরোধ পাঠানো হয়েছে। {0} রাজি হলে তবেই গ্রুপে যুক্ত হবেন।',pendingB:'অপেক্ষায়',simAccept:'নমুনা: রাজি ধরুন',cancelInv:'বাতিল',addAria:'গ্রুপে যোগ করুন',
       searchNote:'নাম দেখে নিশ্চিত হয়ে "+" চাপুন। বন্ধু রাজি না হওয়া পর্যন্ত সে গ্রুপে ঢুকবে না এবং কোনো হিসাব দেখবে না।',
       histGroups:'গ্রুপের হিস্ট্রি',noGroupsHist:'এখনো কোনো শেষ হওয়া গ্রুপ নেই।',endedAuto:'এক মাস পূর্ণ হয়ে শেষ',endedManual:'হাতে শেষ করা',pastLast:'গত মাসের গ্রুপ',
-auMkt:'নতুন ফিচার ও অফারের খবর ইমেইলে পেতে রাজি (ঐচ্ছিক)',delT:'অ্যাকাউন্ট মুছে ফেলুন',delNote:'চাইলে আপনার অ্যাকাউন্ট ও সব তথ্য চিরতরে মুছে ফেলতে পারেন।',delOpen:'অ্যাকাউন্ট মুছুন',delWarn:'সতর্কতা: এটি ফেরানো যাবে না। আপনার সব হিসাব, প্রোফাইল ও আইডি মুছে যাবে। যৌথ গ্রুপ থেকে আপনি বের হয়ে যাবেন এবং সেখানে আপনার নাম মুছে যাবে।',delPass:'নিশ্চিত করতে পাসওয়ার্ড দিন',delGo:'হ্যাঁ, চিরতরে মুছে ফেলুন',delNo:'না, থাক',delBusy:'মুছে ফেলা হচ্ছে…',delFail:'মোছা যায়নি। পাসওয়ার্ড ঠিক আছে কি দেখুন ও আবার চেষ্টা করুন।',delDone:'আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে।',helpMailT:'আরও সাহায্য লাগবে?',helpMailN:'উত্তর না পেলে আমাদের ইমেইল করুন। বোতামে চাপলে আপনার ইমেইল অ্যাপ খুলবে।',helpMailB:'ইমেইল পাঠান',photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',photoNote:'আপনার পছন্দের যেকোনো ছবি দিতে পারবেন।',photoErr:'ছবিটি খোলা গেল না। অন্য ছবি দিন।',auEmail:'ইমেইল',phEmail:'যেমন name@gmail.com',auBirth:'জন্ম তারিখ',auGender:'লিঙ্গ',choose:'বেছে নিন',gM:'পুরুষ',gF:'নারী',gO:'অন্যান্য',gN:'বলতে চাই না',auPhone:'মোবাইল নম্বর (দেশের কোডসহ)',auPass2:'পাসওয়ার্ড আবার লিখুন',lnkTerms:'শর্তাবলী',lnkPriv:'গোপনীয়তা নীতি',auTerms:'আমি শর্ত ও গোপনীয়তা নীতিতে সম্মত',
+auMkt:'নতুন ফিচার ও অফারের খবর ইমেইলে পেতে রাজি (ঐচ্ছিক)',chatT:'অ্যাডমিনের সাথে চ্যাট',chatN:'কোনো সমস্যা হলে এখানে লিখুন। অ্যাডমিন উত্তর দেবেন।',chatPh:'আপনার বার্তা লিখুন',chatSend:'পাঠান',delT:'অ্যাকাউন্ট মুছে ফেলুন',delNote:'চাইলে আপনার অ্যাকাউন্ট ও সব তথ্য চিরতরে মুছে ফেলতে পারেন।',delOpen:'অ্যাকাউন্ট মুছুন',delWarn:'সতর্কতা: এটি ফেরানো যাবে না। আপনার সব হিসাব, প্রোফাইল ও আইডি মুছে যাবে। যৌথ গ্রুপ থেকে আপনি বের হয়ে যাবেন এবং সেখানে আপনার নাম মুছে যাবে।',delPass:'নিশ্চিত করতে পাসওয়ার্ড দিন',delGo:'হ্যাঁ, চিরতরে মুছে ফেলুন',delNo:'না, থাক',delBusy:'মুছে ফেলা হচ্ছে…',delFail:'মোছা যায়নি। পাসওয়ার্ড ঠিক আছে কি দেখুন ও আবার চেষ্টা করুন।',delDone:'আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে।',helpMailT:'আরও সাহায্য লাগবে?',helpMailN:'উত্তর না পেলে আমাদের ইমেইল করুন। বোতামে চাপলে আপনার ইমেইল অ্যাপ খুলবে।',helpMailB:'ইমেইল পাঠান',photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',photoNote:'আপনার পছন্দের যেকোনো ছবি দিতে পারবেন।',photoErr:'ছবিটি খোলা গেল না। অন্য ছবি দিন।',auEmail:'ইমেইল',phEmail:'যেমন name@gmail.com',auBirth:'জন্ম তারিখ',auGender:'লিঙ্গ',choose:'বেছে নিন',gM:'পুরুষ',gF:'নারী',gO:'অন্যান্য',gN:'বলতে চাই না',auPhone:'মোবাইল নম্বর (দেশের কোডসহ)',auPass2:'পাসওয়ার্ড আবার লিখুন',lnkTerms:'শর্তাবলী',lnkPriv:'গোপনীয়তা নীতি',auTerms:'আমি শর্ত ও গোপনীয়তা নীতিতে সম্মত',
       errEmail:'সঠিক ইমেইল লিখুন।',errPhone:'সঠিক মোবাইল নম্বর লিখুন, দেশের কোডসহ।',errBirth:'সঠিক জন্ম তারিখ দিন।',errGender:'লিঙ্গ বেছে নিন।',errPass2:'দুটি পাসওয়ার্ড মিলছে না।',errTerms:'এগিয়ে যেতে শর্তে সম্মতি দিন।',
       vOnlineSent:'আমরা {0} ঠিকানায় একটি যাচাইয়ের লিংক পাঠিয়েছি। ইমেইল খুলে লিংকে চাপ দিন (না পেলে Spam বা Junk ফোল্ডার দেখুন), তারপর এখানে ফিরে এসে নিচের বাটন চাপুন।',vDoneBtn:'আমি যাচাই করেছি',vNotYet:'এখনো যাচাই হয়নি। লিংকে চাপ দিয়েছেন তো?',resentOk:'আবার পাঠানো হয়েছে।',googleBtn:'Google দিয়ে চালিয়ে যান',orT:'অথবা',resetSent:'পাসওয়ার্ড বদলানোর লিংক {0} ঠিকানায় পাঠানো হয়েছে।',needEmailFirst:'আগে উপরে ইমেইল লিখুন।',errNet:'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।',errBusy:'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।',errEmailUsed:'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWeak:'পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৬ অক্ষর)।',errOnlineEmail:'ইমেইল দিয়ে লগইন করুন।',errGeneric:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',offlineFallback:'অনলাইন সেবায় যুক্ত হওয়া যায়নি, তাই নমুনা মোডে চলছে।',onlineGroupNote:'সাবধান: গ্রুপে অন্যদের যোগ করে সবার সাথে ভাগাভাগি করার সুবিধা পরের আপডেটে আসছে। এখন গ্রুপের খাতা শুধু আপনার নিজের ফোনেই থাকবে।',inviteSoon:'আইডি পাওয়া গেছে। সদস্য যোগ করার সুবিধা পরের আপডেটে চালু হবে।',loadingT:'অপেক্ষা করুন…',notifT:'নোটিফিকেশন',nbSound:'🔊 সাউন্ড চালু করুন',nbNotif:'🔔 অ্যালার্টের অনুমতি দিন',remBy:'যোগ করেছেন: {0}',nbNone:'এখন কোনো নোটিফিকেশন নেই।',nbOpenNew:'নতুন রিমাইন্ডার দিন',nbNow:'এখনই!',nbNote:'অ্যাপ খোলা থাকলে সবার ফোনে সাউন্ডসহ অ্যালার্ম বাজবে। অ্যাপ বন্ধ থাকলেও বার্তা পেতে নিচের "ফোনে নোটিফিকেশন" চালু করুন।',remSentG:'গ্রুপের সবার কাছে পাঠানো হয়েছে: {0}',menuGroup:'গ্রুপ',mkGroup:'গ্রুপ তৈরি করুন',gHistM:'গত মাসের গ্রুপ হিস্ট্রি',pViewM:'ব্যক্তিগত হিসাব দেখুন',pHistM:'গত মাসের হিসাবের হিস্ট্রি',langSet:'ভাষা সেটিং',helpT:'হেল্প',helpSoon:'সাহায্যের তথ্য শীঘ্রই যোগ হবে।',invT:'গ্রুপের আমন্ত্রণ',invLine:'{0} আপনাকে "{1}" গ্রুপে যোগ হতে ডেকেছেন।',invYes:'গ্রহণ করুন',invNo:'বাদ দিন',errHaveGroup:'আপনার একটি চলমান গ্রুপ আছে। আগে সেটি শেষ করুন, তারপর গ্রহণ করুন।',errInvite:'কাজটি করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',onlyOwner:'শুধু যিনি গ্রুপ খুলেছেন তিনিই নতুন সদস্য যোগ করতে ও গ্রুপ শেষ করতে পারবেন।',notifInv:'নতুন গ্রুপ আমন্ত্রণ',vTitle:'ইমেইল যাচাই করুন',vSent:'আমরা {0} ঠিকানায় ৬ সংখ্যার কোড পাঠিয়েছি। কোডটি নিচে লিখুন।',vSample:'নমুনা: আসলে কোনো ইমেইল যায় না। আপনার কোড: {0}',vCode:'যাচাইয়ের কোড',vGo:'যাচাই করুন',vResend:'আবার কোড পাঠান',errCode:'কোডটি ঠিক নয়।',vDone:'অ্যাকাউন্ট তৈরি হয়েছে!',vYourId:'আপনার ইউনিক আইডি',vIdNote:'এই আইডি দিয়ে বন্ধুরা আপনাকে গ্রুপে যোগ করতে পারবে।',vStart:'শুরু করুন',logIn:'লগইন',signUp:'নতুন অ্যাকাউন্ট',auName:'আপনার নাম',auContact:'ইমেইল অথবা মোবাইল নম্বর',phContact:'যেমন name@gmail.com বা +60123456789',auPass:'পাসওয়ার্ড',passHint:'কমপক্ষে ৬টি অক্ষর',showP:'দেখান',hideP:'লুকান',forgot:'পাসওয়ার্ড ভুলে গেছেন?',forgotMsg:'নমুনায় পাসওয়ার্ড ফিরে পাওয়া যায় না। আসল সংস্করণে ইমেইল বা মোবাইলে কোড যাবে।',authDemo:'অ্যাকাউন্ট ছাড়া নমুনা দেখুন',authNote:'নমুনায় অ্যাকাউন্ট শুধু এই ফোনেই থাকে। আসল লগইন, ডাটাবেস যুক্ত হলে কাজ করবে।',logOut:'লগআউট',createAcc:'অ্যাকাউন্ট খুলুন',errAuName:'আপনার নাম লিখুন।',errContact:'সঠিক ইমেইল বা মোবাইল নম্বর লিখুন।',errPass:'পাসওয়ার্ড কমপক্ষে ৬টি অক্ষরের হতে হবে।',errExists:'এই ইমেইল বা নম্বর দিয়ে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWrong:'ইমেইল, নম্বর বা পাসওয়ার্ড ঠিক নয়।',
       scanSampleNote:'এটি একটি নমুনা বিল। নামগুলো আর দাম উদাহরণ।',scanKeep:'অন্তত একটি পণ্য রাখুন।',scanFlagTxt:'দেখে নিন: অ্যাপ ছবি পড়ে এই তালিকা বানিয়েছে, ভুল থাকতে পারে।'
@@ -901,7 +1022,7 @@ auMkt:'নতুন ফিচার ও অফারের খবর ইমে�
       inviteSent:'Request sent. {0} will join only after accepting.',pendingB:'Waiting',simAccept:'Sample: pretend they accepted',cancelInv:'Cancel',addAria:'Add to group',
       searchNote:'Check the name, then tap "+". Your friend will not enter the group or see any records until they accept.',
       histGroups:'Group history',noGroupsHist:'No finished groups yet.',endedAuto:'Ended after one month',endedManual:'Ended manually',pastLast:'Last month group',
-auMkt:'I agree to receive news and offers by email (optional)',delT:'Delete account',delNote:'You can permanently delete your account and all your data.',delOpen:'Delete account',delWarn:'Warning: this cannot be undone. All your records, profile and ID will be erased. You will leave shared groups and your name will be removed there.',delPass:'Enter your password to confirm',delGo:'Yes, delete permanently',delNo:'No, keep it',delBusy:'Deleting…',delFail:'Could not delete. Check your password and try again.',delDone:'Your account has been deleted.',helpMailT:'Need more help?',helpMailN:'If you cannot find an answer, email us. The button opens your email app.',helpMailB:'Send an email',photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any picture you like.',photoErr:'Could not open that picture. Try another.',auEmail:'Email',phEmail:'e.g. name@gmail.com',auBirth:'Date of birth',auGender:'Gender',choose:'Choose',gM:'Male',gF:'Female',gO:'Other',gN:'Prefer not to say',auPhone:'Mobile number (with country code)',auPass2:'Repeat password',lnkTerms:'Terms of Use',lnkPriv:'Privacy Policy',auTerms:'I agree to the terms and privacy policy',
+auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with admin',chatN:'Write here if you have a problem. The admin will reply.',chatPh:'Type your message',chatSend:'Send',delT:'Delete account',delNote:'You can permanently delete your account and all your data.',delOpen:'Delete account',delWarn:'Warning: this cannot be undone. All your records, profile and ID will be erased. You will leave shared groups and your name will be removed there.',delPass:'Enter your password to confirm',delGo:'Yes, delete permanently',delNo:'No, keep it',delBusy:'Deleting…',delFail:'Could not delete. Check your password and try again.',delDone:'Your account has been deleted.',helpMailT:'Need more help?',helpMailN:'If you cannot find an answer, email us. The button opens your email app.',helpMailB:'Send an email',photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any picture you like.',photoErr:'Could not open that picture. Try another.',auEmail:'Email',phEmail:'e.g. name@gmail.com',auBirth:'Date of birth',auGender:'Gender',choose:'Choose',gM:'Male',gF:'Female',gO:'Other',gN:'Prefer not to say',auPhone:'Mobile number (with country code)',auPass2:'Repeat password',lnkTerms:'Terms of Use',lnkPriv:'Privacy Policy',auTerms:'I agree to the terms and privacy policy',
       errEmail:'Enter a valid email.',errPhone:'Enter a valid mobile number with the country code.',errBirth:'Enter a valid date of birth.',errGender:'Choose a gender.',errPass2:'The two passwords do not match.',errTerms:'Please agree to the terms to continue.',
       vOnlineSent:'We sent a verification link to {0}. Open your email and tap the link (check Spam or Junk if you cannot find it), then come back here and tap the button below.',vDoneBtn:'I have verified',vNotYet:'Not verified yet. Did you tap the link?',resentOk:'Sent again.',googleBtn:'Continue with Google',orT:'or',resetSent:'A password reset link was sent to {0}.',needEmailFirst:'Write your email above first.',errNet:'Network problem. Please try again.',errBusy:'Too many attempts. Try again a little later.',errEmailUsed:'This email already has an account. Please log in.',errWeak:'Choose a stronger password (at least 6 characters).',errOnlineEmail:'Please log in with your email.',errGeneric:'Something went wrong. Please try again.',offlineFallback:'Could not connect to the online service, so the sample mode is running.',onlineGroupNote:'Note: adding others and sharing a group with them comes in the next update. For now the group book stays only on your own phone.',inviteSoon:'ID found. Adding members will be switched on in the next update.',loadingT:'Please wait…',notifT:'Notifications',nbSound:'🔊 Turn on sound',nbNotif:'🔔 Allow alerts',remBy:'Added by: {0}',nbNone:'No notifications right now.',nbOpenNew:'Add a new reminder',nbNow:'Now!',nbNote:'While the app is open, everyone gets an alarm with sound. To get alerts even when the app is closed, turn on "Phone notifications" below.',remSentG:'Sent to everyone in the group: {0}',menuGroup:'Group',mkGroup:'Create a group',gHistM:'Last month group history',pViewM:'View personal account',pHistM:'Last month history',langSet:'Language setting',helpT:'Help',helpSoon:'Help information will be added soon.',invT:'Group invitations',invLine:'{0} invited you to join the group "{1}".',invYes:'Accept',invNo:'Decline',errHaveGroup:'You already have a running group. End it first, then accept.',errInvite:'That did not work. Check your internet and try again.',onlyOwner:'Only the person who opened the group can add members or end it.',notifInv:'New group invitation',vTitle:'Verify your email',vSent:'We sent a 6-digit code to {0}. Enter it below.',vSample:'Sample: no real email is sent. Your code: {0}',vCode:'Verification code',vGo:'Verify',vResend:'Send code again',errCode:'The code is not correct.',vDone:'Account created!',vYourId:'Your unique ID',vIdNote:'Friends can use this ID to add you to their group.',vStart:'Get started',logIn:'Log in',signUp:'Create account',auName:'Your name',auContact:'Email or mobile number',phContact:'e.g. name@gmail.com or +60123456789',auPass:'Password',passHint:'At least 6 characters',showP:'Show',hideP:'Hide',forgot:'Forgot password?',forgotMsg:'Password recovery is not available in this sample. In the real version a code will be sent to your email or mobile.',authDemo:'Look around without an account',authNote:'In this sample, accounts stay on this phone only. Real login will work once the real database is connected.',logOut:'Log out',createAcc:'Create account',errAuName:'Enter your name.',errContact:'Enter a valid email or mobile number.',errPass:'The password must be at least 6 characters.',errExists:'An account with this email or number already exists. Please log in.',errWrong:'The email, number or password is not correct.',
       scanSampleNote:'This is a sample bill. The names and prices are examples.',scanKeep:'Keep at least one item.',scanFlagTxt:'Please check: the app read the photo to make this list, so it may have mistakes.'
@@ -1297,6 +1418,8 @@ auMkt:'I agree to receive news and offers by email (optional)',delT:'Delete acco
     renderInvites();
     if(curView==='Help')renderHelp();
     if(curView==='Admin')loadAdmin();
+    if(curView==='Notif'&&cloudUid&&inbox.length){lsSet('bh-aread-'+cloudUid,inbox[0].at);try{renderInbox()}catch(e){}}
+    if(curView==='Help')try{renderChat()}catch(e){}
     if(curView==='Profile'){$('pfName').value=state.profile.name;$('pfCountry').value=state.profile.country;$('pfLang').value=L();renderSlideMgr();$('delCard').hidden=!(ONLINE&&FB&&cloudUid)}
   }
   function show(v){
@@ -2044,45 +2167,199 @@ auMkt:'I agree to receive news and offers by email (optional)',delT:'Delete acco
 
   setInterval(function(){try{if(ONLINE&&FB&&cloudUid&&!document.hidden)FB.track(cloudUid,1,0).catch(function(){})}catch(e){}},60000);
 
+  // ---- ব্লক/হোল্ড পর্দা ----
+  function showBlocked(st,note){
+    var b=st==='blocked';
+    $('blkIc').textContent=b?'⛔':'⏸️';$('blkT').textContent=b?'আপনার অ্যাকাউন্ট ব্লক করা হয়েছে':'আপনার অ্যাকাউন্ট সাময়িকভাবে হোল্ডে আছে';
+    $('blkM').textContent=b?'এই অ্যাকাউন্ট দিয়ে আর অ্যাপ ব্যবহার করা যাবে না।':'অ্যাডমিন আপনার অ্যাকাউন্টটি পর্যালোচনা করছেন। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+    $('blkN').textContent=note?('কারণ: '+note):'';
+    $('blockScr').hidden=false;document.body.classList.remove('booting','authing');
+  }
+  function hideBlocked(){$('blockScr').hidden=true}
+  $('blkOut').addEventListener('click',function(){hideBlocked();logout()});
+  $('blkMail').addEventListener('click',function(){location.href='mailto:'+['Ifranulrahmanshanto111','gmail.com'].join('@')+'?subject=BazarHisab%20account'});
+
+  // ---- ইউজারের দিক: অ্যাডমিনের বার্তা, চ্যাট, ব্লক-নজর ----
+  var xMe=null,xMsg=null,xChat=null,inbox=[],chatMsgs=[],inboxInit=false,chatInit=false;
+  function lsGet(k){try{return +localStorage.getItem(k)||0}catch(e){return 0}}
+  function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
+  function fmtT(t){var d=new Date(t),z=function(n){return ('0'+n).slice(-2)};return z(d.getDate())+'/'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes())}
+  function startExtras(){
+    stopExtras();if(!(ONLINE&&FB&&cloudUid))return;var uid=cloudUid;
+    xMe=FB.watchMe(uid,function(d){if(d&&d.status&&d.status!=='active')showBlocked(d.status,d.statusNote);else hideBlocked()});
+    xMsg=FB.watchAdminMsgs(uid,function(l){
+      var seen=lsGet('bh-aread-'+uid),fresh=l.filter(function(m){return m.at>seen});
+      if(inboxInit&&fresh.length>inbox.filter(function(m){return m.at>seen}).length){try{playChime()}catch(e){}}
+      inbox=l;inboxInit=true;renderInbox();
+    });
+    xChat=FB.watchChat(uid,function(l){
+      var seen=lsGet('bh-cread-'+uid),was=chatMsgs.filter(function(m){return m.from==='admin'&&m.at>seen}).length,now=l.filter(function(m){return m.from==='admin'&&m.at>seen}).length;
+      if(chatInit&&now>was&&curView!=='Help'){try{playChime()}catch(e){}}
+      chatMsgs=l;chatInit=true;renderChat();
+    });
+    $('chatCard').hidden=false;
+  }
+  function stopExtras(){
+    try{xMe&&xMe()}catch(e){}try{xMsg&&xMsg()}catch(e){}try{xChat&&xChat()}catch(e){}
+    xMe=xMsg=xChat=null;inbox=[];chatMsgs=[];inboxInit=false;chatInit=false;
+    try{$('chatCard').hidden=true;$('admInbox').hidden=true;$('admBadge').hidden=true;$('helpDot').hidden=true}catch(e){}
+  }
+  function renderInbox(){
+    if(!cloudUid)return;var seen=lsGet('bh-aread-'+cloudUid),un=inbox.filter(function(m){return m.at>seen}).length;
+    $('admInbox').hidden=!inbox.length;
+    $('admInboxList').innerHTML=inbox.slice(0,30).map(function(m){return '<div class="minb">'+(m.title?'<b>'+esc(m.title)+'</b>':'')+'<div>'+esc(m.text)+'</div><small>'+fmtT(m.at)+(m.at>seen?' · নতুন':'')+'</small></div>'}).join('');
+    $('admBadge').hidden=!(un&&curView!=='Notif');
+    if(curView==='Notif'&&inbox.length){lsSet('bh-aread-'+cloudUid,inbox[0].at)}
+  }
+  function renderChat(){
+    if(!cloudUid)return;var seen=lsGet('bh-cread-'+cloudUid),box=$('chatBox');
+    box.innerHTML=chatMsgs.length?chatMsgs.map(function(m){return '<div class="cb '+(m.from==='user'?'me':'ot')+'">'+esc(m.text)+'<small>'+(m.from==='admin'?'অ্যাডমিন · ':'')+fmtT(m.at)+'</small></div>'}).join(''):'<p class="note">এখনও কোনো বার্তা নেই।</p>';
+    var un=chatMsgs.some(function(m){return m.from==='admin'&&m.at>seen});
+    $('helpDot').hidden=!(un&&curView!=='Help');
+    if(curView==='Help'){
+      box.scrollTop=box.scrollHeight;
+      if(chatMsgs.length){var last=chatMsgs[chatMsgs.length-1].at;if(last>seen){lsSet('bh-cread-'+cloudUid,last);FB.userReadChat(cloudUid)}}
+    }
+  }
+  $('chatSend').addEventListener('click',function(){
+    var t=$('chatIn').value.trim();if(!t||!(ONLINE&&FB&&cloudUid))return;
+    var b=this;b.disabled=true;
+    FB.sendChat(cloudUid,t,{name:state&&state.profile?state.profile.name:'',pid:state&&state.profile?state.profile.id:''},false).then(function(){
+      $('chatIn').value='';try{PUSH.call('/chatping',{text:t.slice(0,120)}).catch(function(){})}catch(e){}
+    }).catch(function(){alert('পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')}).then(function(){b.disabled=false});
+  });
+  $('chatIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('chatSend').click()}});
+
   // ---- অ্যাডমিন (শুধু মালিক; Firestore নিয়মও যাচাই করে) ----
   var ADMIN_MAIL=['ifranulrahmanshanto','gmail.com'].join('@');
   function isAdminUser(){try{return !!(ONLINE&&FB&&cloudUid&&FB.email()===ADMIN_MAIL)}catch(e){return false}}
-  var admRows=[];
+  var ADM={rows:[],f:'all',tab:'dash',chats:[],uChat:null,uUn:null,cUn:null,sent:[]};
+  var STL={active:'সক্রিয়',hold:'হোল্ড',blocked:'ব্লক'};
   function admDur(m){m=Math.round(m||0);return m>=60?Math.floor(m/60)+' ঘ '+(m%60)+' মি':m+' মি'}
   function admAgo(t){if(!t)return '—';var d=Math.floor((Date.now()-t)/60000);if(d<2)return 'এইমাত্র';if(d<60)return d+' মি আগে';if(d<1440)return Math.floor(d/60)+' ঘ আগে';return Math.floor(d/1440)+' দিন আগে'}
-  function admView(){
-    var q=($('admQ').value||'').toLowerCase(),f=$('admF').value,wk=Date.now()-7*86400000;
-    var l=admRows.filter(function(x){
-      if(q&&(x.name+' '+x.email).toLowerCase().indexOf(q)<0)return false;
-      if(f==='mkt'&&!x.mkt)return false;
-      if(f==='idle'&&x.seen>wk)return false;
-      return true});
-    $('admList').innerHTML='<p class="note">'+l.length+' জন</p>'+l.slice(0,200).map(function(x){
-      return '<div class="owe" style="display:block"><b>'+esc(x.name||'—')+'</b> · '+esc(x.country)+' · '+esc(x.pid)
-       +'<br><small class="note">✉ '+esc(x.email)+(x.phone?' · ☎ '+esc(x.phone):'')+'</small>'
-       +'<br><small class="note">'+esc([x.gender,x.birth].filter(Boolean).join(' · '))+'</small>'
-       +'<br><small class="note">যোগ: '+(x.t?new Date(x.t).toISOString().slice(0,10):'—')+' · শেষ: '+admAgo(x.seen)+' · '+(x.sessions||0)+' বার · '+admDur(x.mins)+(x.mkt?' · ✅ অফারে রাজি':'')+'</small></div>'}).join('');
+  function admTab(t){
+    ADM.tab=t;['dash','users','send','chat'].forEach(function(n){$('ap-'+n).hidden=(n!==t)});
+    [].forEach.call($('admTabs').children,function(b){b.classList.toggle('on',b.dataset.at===t)});
+    if(t==='send')loadSent();
   }
+  $('admTabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)admTab(b.dataset.at)});
   function loadAdmin(){
     if(!isAdminUser()){show('Home');return}
-    $('admMsg').textContent='…';
+    $('admMsg').textContent='লোড হচ্ছে…';
     FB.adminUsers().then(function(l){
-      l.sort(function(a,b){return (b.seen||b.t)-(a.seen||a.t)});admRows=l;
-      var wk=Date.now()-7*86400000;
+      l.sort(function(a,b){return (b.seen||b.t)-(a.seen||a.t)});ADM.rows=l;
+      var wk=Date.now()-7*86400000,tot=l.reduce(function(a,x){return a+(x.mins||0)},0);
       $('admCount').textContent=l.length;$('admWeek').textContent=l.filter(function(x){return x.t>wk}).length;
       $('admActive').textContent=l.filter(function(x){return x.seen>wk}).length;$('admMkt').textContent=l.filter(function(x){return x.mkt}).length;
+      $('admBlk').textContent=l.filter(function(x){return x.status!=='active'}).length;$('admAvg').textContent=l.length?admDur(tot/l.length):'—';
+      var days=[],i;for(i=13;i>=0;i--){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d.getTime())}
+      var cnt=days.map(function(d0){return l.filter(function(x){return x.t>=d0&&x.t<d0+86400000}).length}),mx=Math.max.apply(null,cnt.concat([1]));
+      $('admBars').innerHTML=cnt.map(function(c){return '<div style="height:'+Math.max(3,Math.round(c/mx*100))+'%"><span>'+(c||'')+'</span></div>'}).join('');
+      $('admBarL').innerHTML=days.map(function(d0){return '<span>'+new Date(d0).getDate()+'</span>'}).join('');
+      var cc={};l.forEach(function(x){cc[x.country||'—']=(cc[x.country||'—']||0)+1});
+      $('admCty').innerHTML=Object.keys(cc).sort(function(a,b){return cc[b]-cc[a]}).slice(0,8).map(function(k){return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:34px">'+esc(k)+'</span><div style="flex:1;background:var(--line);border-radius:6px;height:10px"><div style="width:'+Math.round(cc[k]/l.length*100)+'%;height:10px;border-radius:6px;background:var(--gold)"></div></div><b>'+cc[k]+'</b></div>'}).join('');
       admView();$('admMsg').textContent='';
-    }).catch(function(){$('admMsg').textContent='পড়া যায়নি। Firebase Rules (v3) Publish করা আছে কি দেখুন।'});
+    }).catch(function(){$('admMsg').textContent='পড়া যায়নি। Firebase Rules (v5) Publish করা আছে কি দেখুন।'});
+    if(!ADM.cUn){ADM.cUn=FB.watchAdminChats(function(c){ADM.chats=c;$('admChatDot').hidden=!c.some(function(x){return x.unreadAdmin});renderChList()})}
   }
-  $('admQ').addEventListener('input',admView);$('admF').addEventListener('change',admView);
+  function admView(){
+    var q=($('admQ').value||'').toLowerCase().trim(),f=ADM.f,wk=Date.now()-7*86400000;
+    var l=ADM.rows.filter(function(x){
+      if(q&&(x.name+' '+x.email+' '+x.pid+' '+x.phone).toLowerCase().indexOf(q)<0)return false;
+      if(f==='mkt'&&!x.mkt)return false;if(f==='idle'&&x.seen>wk)return false;
+      if(f==='hold'&&x.status!=='hold')return false;if(f==='blocked'&&x.status!=='blocked')return false;return true});
+    $('admCnt').textContent=l.length+' জন';
+    $('admList').innerHTML=l.slice(0,200).map(function(x){return '<button type="button" class="adm-u" data-u="'+esc(x.uid)+'"><div class="av">'+esc((x.name||'?').charAt(0).toUpperCase())+'</div><div class="m"><b>'+esc(x.name||'—')+'</b><small>'+esc(x.pid)+' · '+esc(x.country)+' · শেষ: '+admAgo(x.seen)+'</small><small>'+esc(x.email)+'</small></div><span class="pill '+x.status+'">'+STL[x.status]+'</span></button>'}).join('');
+  }
+  $('admQ').addEventListener('input',admView);
+  $('admChips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ADM.f=b.dataset.f;[].forEach.call($('admChips').children,function(x){x.classList.toggle('on',x===b)});admView()});
+  $('admList').addEventListener('click',function(e){var b=e.target.closest('[data-u]');if(b)openUser(b.dataset.u)});
+  function findU(id){return ADM.rows.filter(function(x){return x.uid===id})[0]}
+  function openUser(id){
+    var x=findU(id);if(!x)return;
+    var kv=[['আইডি',x.pid],['ইমেইল',x.email],['ফোন',x.phone||'—'],['দেশ',x.country],['লিঙ্গ',x.gender||'—'],['জন্ম তারিখ',x.birth||'—'],['যোগ দিয়েছেন',x.t?new Date(x.t).toISOString().slice(0,10):'—'],['শেষ ঢুকেছেন',admAgo(x.seen)],['মোট ঢোকা',(x.sessions||0)+' বার'],['মোট সময়',admDur(x.mins)],['অফারের মেইল',x.mkt?'রাজি ✅':'রাজি নয়'],['অবস্থা',STL[x.status]+(x.note?' · '+x.note:'')]];
+    $('admSheetBody').innerHTML='<div style="display:flex;gap:12px;align-items:center"><div class="adm-u av" style="width:52px;height:52px;border-radius:50%;background:var(--gold);color:#1d1700;display:grid;place-items:center;font-weight:800;font-size:21px;padding:0;border:0;margin:0">'+esc((x.name||'?').charAt(0).toUpperCase())+'</div><div><b style="font-size:18px">'+esc(x.name||'—')+'</b><br><span class="pill '+x.status+'">'+STL[x.status]+'</span></div></div>'
+     +'<div class="adm-kv">'+kv.map(function(r){return '<span>'+r[0]+'</span><b>'+esc(r[1])+'</b>'}).join('')+'</div>'
+     +'<input class="adm-in" id="stNote" maxlength="120" placeholder="কারণ লিখুন (ইউজার দেখতে পাবে)" value="'+esc(x.note||'')+'">'
+     +'<div class="adm-act"><button type="button" class="ok" data-st="active">সক্রিয়</button><button type="button" class="hd" data-st="hold">হোল্ড</button><button type="button" class="bl" data-st="blocked">ব্লক</button></div>'
+     +'<div class="adm-act" style="grid-template-columns:1fr 1fr"><button type="button" data-do="msg">📣 বার্তা পাঠান</button><button type="button" data-do="chat">💬 চ্যাট খুলুন</button></div>'
+     +'<button type="button" class="adm-btn" data-do="close" style="width:100%;margin-top:6px">বন্ধ করুন</button>';
+    $('admSheet').dataset.u=id;$('admSheet').hidden=false;
+  }
+  $('admSheet').addEventListener('click',function(e){
+    if(e.target===this){this.hidden=true;return}
+    var id=this.dataset.u,x=findU(id),b=e.target.closest('button');if(!b||!x)return;
+    if(b.dataset.st){
+      var st=b.dataset.st;if(st===x.status)return;
+      if(!confirm((STL[st])+' করবেন?\n'+x.name+' ('+x.pid+')'))return;
+      FB.adminSetStatus(id,st,$('stNote').value.trim()).then(function(){x.status=st;x.note=$('stNote').value.trim();admView();loadAdminStatsOnly();openUser(id)}).catch(function(){alert('বদলানো যায়নি। Rules Publish করা আছে কি দেখুন।')});
+    }else if(b.dataset.do==='close')this.hidden=true;
+    else if(b.dataset.do==='msg'){this.hidden=true;admTab('send');$('sdTo').value='one';sdToChg();$('sdOne').value=x.pid;sdFind()}
+    else if(b.dataset.do==='chat'){this.hidden=true;admTab('chat');openThread(id)}
+  });
+  function loadAdminStatsOnly(){$('admBlk').textContent=ADM.rows.filter(function(x){return x.status!=='active'}).length}
+  $('admReload').addEventListener('click',loadAdmin);
   $('admCsv').addEventListener('click',function(){
-    var h=['name','email','phone','country','gender','birth','id','joined','last_seen','sessions','minutes','offers_opt_in'];
+    var h=['name','email','phone','country','gender','birth','id','status','joined','last_seen','sessions','minutes','offers_opt_in'];
     function c(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"'}
-    var rows=[h.map(c).join(',')].concat(admRows.map(function(x){return [x.name,x.email,x.phone,x.country,x.gender,x.birth,x.pid,x.t?new Date(x.t).toISOString():'',x.seen?new Date(x.seen).toISOString():'',x.sessions,x.mins,x.mkt?'yes':'no'].map(c).join(',')}));
+    var rows=[h.map(c).join(',')].concat(ADM.rows.map(function(x){return [x.name,x.email,x.phone,x.country,x.gender,x.birth,x.pid,x.status,x.t?new Date(x.t).toISOString():'',x.seen?new Date(x.seen).toISOString():'',x.sessions,x.mins,x.mkt?'yes':'no'].map(c).join(',')}));
     var b=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
     a.href=URL.createObjectURL(b);a.download='bazarhisab-users.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
   });
-  $('admReload').addEventListener('click',loadAdmin);
+  // বার্তা পাঠানো
+  var sdTarget=null;
+  function sdToChg(){$('sdOneBox').hidden=($('sdTo').value!=='one')}
+  function sdFind(){
+    var q=$('sdOne').value.trim().toLowerCase();sdTarget=null;
+    if(!q){$('sdWho').textContent='';return}
+    var m=ADM.rows.filter(function(x){return x.pid.toLowerCase()===q||x.email.toLowerCase()===q})[0];
+    sdTarget=m||null;$('sdWho').textContent=m?('✔ '+m.name+' · '+m.pid):'কাউকে পাওয়া যায়নি';
+  }
+  $('sdTo').addEventListener('change',sdToChg);$('sdOne').addEventListener('input',sdFind);
+  $('sdGo').addEventListener('click',function(){
+    var to=$('sdTo').value,text=$('sdText').value.trim(),title=$('sdTitle').value.trim(),res=$('sdRes');
+    if(!text){res.textContent='বার্তা লিখুন।';return}
+    var target='all';
+    if(to==='one'){if(!sdTarget){res.textContent='আগে সঠিক আইডি বা ইমেইল দিন।';return}target=sdTarget.uid}
+    if(!confirm(to==='all'?('সব '+ADM.rows.length+' জন ইউজারকে পাঠাবেন?'):(sdTarget.name+'-কে পাঠাবেন?')))return;
+    var btn=this;btn.disabled=true;res.textContent='পাঠানো হচ্ছে…';
+    FB.adminSend(target,title,text).then(function(){
+      if($('sdPush').checked){return PUSH.call('/announce',{to:target,text:(title?title+': ':'')+text}).then(function(r){return r&&r.targets}).catch(function(){return -1})}
+      return null;
+    }).then(function(n){
+      res.textContent='✅ পাঠানো হয়েছে'+(n>=0&&n!==null?' · ফোনে নোটিফিকেশন: '+n+' জন':(n===-1?' · পুশ পাঠানো যায়নি (Worker আপডেট করেছেন?)':''));
+      $('sdText').value='';$('sdTitle').value='';loadSent();
+    }).catch(function(){res.textContent='পাঠানো যায়নি। Rules Publish করা আছে কি দেখুন।'}).then(function(){btn.disabled=false});
+  });
+  function loadSent(){
+    FB.adminMsgs().then(function(l){ADM.sent=l;
+      $('sdList').innerHTML=l.length?l.slice(0,40).map(function(m){var u=m.to==='all'?null:findU(m.to);return '<div class="minb"><b>'+(m.to==='all'?'📣 সবাইকে':'👤 '+esc(u?u.name:m.to))+(m.title?' · '+esc(m.title):'')+'</b><div>'+esc(m.text)+'</div><small>'+fmtT(m.at)+' · <a href="#" data-del="'+esc(m.id)+'">মুছুন</a></small></div>'}).join(''):'<p class="note">কোনো বার্তা পাঠানো হয়নি।</p>';
+    }).catch(function(){});
+  }
+  $('sdList').addEventListener('click',function(e){var a=e.target.closest('[data-del]');if(!a)return;e.preventDefault();if(confirm('বার্তাটি মুছবেন? ইউজারদের কাছ থেকেও মুছে যাবে।'))FB.adminDelMsg(a.dataset.del).then(loadSent)});
+  // চ্যাট
+  function renderChList(){
+    var l=ADM.chats;
+    $('chList').innerHTML=l.length?l.map(function(c){return '<button type="button" class="adm-u" data-c="'+esc(c.id)+'"><div class="av">'+esc((c.name||'?').charAt(0).toUpperCase())+'</div><div class="m"><b>'+esc(c.name||'—')+'</b><small>'+esc(c.pid||'')+' · '+admAgo(c.lastAt)+'</small><small>'+esc(c.last||'')+'</small></div>'+(c.unreadAdmin?'<span class="pill blocked">নতুন</span>':'')+'</button>'}).join(''):'<p class="note">এখনও কেউ চ্যাট করেনি।</p>';
+  }
+  $('chList').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(b)openThread(b.dataset.c)});
+  function openThread(uid){
+    ADM.uChat=uid;$('chList').hidden=true;$('chThread').hidden=false;
+    var c=ADM.chats.filter(function(x){return x.id===uid})[0],u=findU(uid);
+    $('chWho').textContent=(c&&c.name)||(u&&u.name)||uid;
+    try{ADM.uUn&&ADM.uUn()}catch(e){}
+    ADM.uUn=FB.watchChat(uid,function(l){
+      $('chMsgs').innerHTML=l.map(function(m){return '<div class="cb '+(m.from==='admin'?'me':'ot')+'">'+esc(m.text)+'<small>'+fmtT(m.at)+'</small></div>'}).join('');
+      var bx=$('chMsgs');bx.scrollTop=bx.scrollHeight;FB.adminReadChat(uid);
+    });
+  }
+  $('chBack').addEventListener('click',function(){try{ADM.uUn&&ADM.uUn()}catch(e){}ADM.uUn=null;ADM.uChat=null;$('chThread').hidden=true;$('chList').hidden=false});
+  $('chSend').addEventListener('click',function(){
+    var t=$('chIn').value.trim(),uid=ADM.uChat;if(!t||!uid)return;
+    FB.sendChat(uid,t,null,true).then(function(){$('chIn').value='';try{PUSH.call('/announce',{to:uid,text:'💬 অ্যাডমিন: '+t.slice(0,120)}).catch(function(){})}catch(e){}}).catch(function(){alert('পাঠানো যায়নি')});
+  });
+  $('chIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('chSend').click()}});
+  window.addEventListener('pagehide',function(){});
 
   // ---- সাহায্য পাতা ----
   var FAQ=[
@@ -2164,10 +2441,11 @@ auMkt:'I agree to receive news and offers by email (optional)',delT:'Delete acco
   function myPid(){return state.profile.id}
   function gActive(g){return !g.ended&&autoEnd(g.start)>=todayStr()}
   function stopSync(){
+    stopExtras();
     try{gUnsub&&gUnsub()}catch(e){}try{eUnsub&&eUnsub()}catch(e){}try{rUnsub&&rUnsub()}catch(e){}
     gUnsub=null;eUnsub=null;eGid=null;rUnsub=null;rGid=null;cloudG=null;invites=[];seenInv={};seenReady=false;migrating=false;renderInvites();
   }
-  function startSync(){PUSH.sync();stopSync();gUnsub=FB.watchGroups(cloudUid,onCloudGroups,onCloudInvites,function(){})}
+  function startSync(){PUSH.sync();stopSync();startExtras();gUnsub=FB.watchGroups(cloudUid,onCloudGroups,onCloudInvites,function(){})}
   function toLocalGroup(g){
     var me=myPid(),mem=[];
     (g.members||[]).forEach(function(m){
@@ -2281,6 +2559,7 @@ auMkt:'I agree to receive news and offers by email (optional)',delT:'Delete acco
     if(authBusy)return;authBusy=true;
     try{
       var prof=await FB.ensureProfile(user);
+      if(prof&&prof.status&&prof.status!=='active'){showBlocked(prof.status,prof.statusNote);authBusy=false;return}
       KEY='probashi-hisab-v3-fb-'+user.uid;cloudUid=user.uid;
       var localSlides=null;try{var lr=localStorage.getItem(KEY);if(lr)localSlides=(JSON.parse(lr)||{}).mySlides||null}catch(e){}
       state=null;
