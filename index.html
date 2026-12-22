@@ -91,6 +91,7 @@ button,input,select{font:inherit;color:inherit}
 .tile small{color:var(--muted);font-size:14px;display:block}
 .tile b{font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tile.inc{border-left-color:var(--inc)}.tile.exp{border-left-color:var(--exp)}.tile.sav{border-left-color:var(--sav)}.tile.rem{border-left-color:var(--rem)}
+.faq{border-bottom:1px solid var(--line,#ddd);padding:6px 0}.faq summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:40px}.faq p{margin:2px 0 8px}
 .linkbtn{border:0;background:transparent;color:var(--accent);font-weight:600;cursor:pointer;text-align:left;padding:6px 0;min-height:40px}
 .sec.g .linkbtn{color:var(--group)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -510,7 +511,8 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
     <!-- হেল্প -->
     <section id="vHelp" class="view" hidden>
       <button type="button" class="back" data-go="home" data-i="back"></button>
-      <section class="card"><h2 data-i="helpT"></h2><p class="note" data-i="helpSoon"></p></section>
+      <section class="card"><h2 data-i="helpT"></h2><div id="helpList"></div></section>
+      <section class="card"><h2 data-i="helpMailT"></h2><p class="note" data-i="helpMailN"></p><button type="button" class="primary" id="helpMail" data-i="helpMailB"></button><p class="note" style="margin-top:10px"><a href="terms.html" target="_blank" rel="noopener" data-i="lnkTerms"></a> · <a href="privacy.html" target="_blank" rel="noopener" data-i="lnkPriv"></a></p></section>
     </section>
 
     <!-- রিমাইন্ডার -->
@@ -567,6 +569,18 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
         <button type="button" class="ghost" id="profOut" data-i="logOut"></button>
         <p class="note" data-i="localNote"></p>
         <p class="note"><a href="terms.html" target="_blank" rel="noopener" data-i="lnkTerms"></a> · <a href="privacy.html" target="_blank" rel="noopener" data-i="lnkPriv"></a></p>
+      </section>
+      <section class="card" id="delCard" hidden>
+        <h2 data-i="delT"></h2>
+        <p class="note" data-i="delNote"></p>
+        <button type="button" class="ghost" id="delOpen" data-i="delOpen" style="color:#c0392b;border-color:#c0392b"></button>
+        <div id="delBox" hidden>
+          <p class="note" data-i="delWarn" style="font-weight:700"></p>
+          <div class="field" id="delPassF"><label for="delPass" data-i="delPass"></label><input id="delPass" type="password" autocomplete="current-password"></div>
+          <p class="err" id="delErr" role="alert"></p>
+          <button type="button" class="primary" id="delGo" data-i="delGo" style="background:#c0392b;border-color:#c0392b"></button>
+          <button type="button" class="linkbtn" id="delNo" data-i="delNo"></button>
+        </div>
       </section>
       <section class="card" id="slideCard" hidden>
         <h2 data-i="slT"></h2>
@@ -692,6 +706,34 @@ if(window.BH.online){
       },
       token:async()=>{try{return auth.currentUser?await auth.currentUser.getIdToken():null}catch(e){return null}},
       signOut:()=>Au.signOut(auth),
+      provider(){const u=auth.currentUser;return u&&u.providerData&&u.providerData.some(p=>p.providerId==='google.com')?'google':'password'},
+      async reauth(pass){
+        const u=auth.currentUser;if(!u)throw {code:'auth/no-user'};
+        if(this.provider()==='google'){await Au.reauthenticateWithPopup(u,new Au.GoogleAuthProvider())}
+        else{await Au.reauthenticateWithCredential(u,Au.EmailAuthProvider.credential(u.email,pass))}
+        try{await u.getIdToken(true)}catch(e){}
+      },
+      async leaveGroup(gid,uid){
+        const ref=Fs.doc(db,'groups',gid),s=await Fs.getDoc(ref);if(!s.exists())return;const g=s.data();
+        if(g.ownerUid===uid&&!g.ended)await Fs.updateDoc(ref,{ended:true});
+        try{
+          const q=await Fs.getDocs(Fs.query(Fs.collection(db,'groups',gid,'entries'),Fs.where('byUid','==',uid)));
+          for(const d of q.docs){await Fs.updateDoc(d.ref,{byName:'',byUid:''})}
+          const r=await Fs.getDocs(Fs.query(Fs.collection(db,'groups',gid,'reminders'),Fs.where('byUid','==',uid)));
+          for(const d of r.docs){await Fs.deleteDoc(d.ref)}
+        }catch(e){}
+        const ms=(g.members||[]).map(m=>m.uid===uid?{id:m.id,uid:'',name:'—'}:m);
+        const upd={memberUids:Fs.arrayRemove(uid),members:ms};
+        if(g.ownerUid===uid)upd.ownerName='—';
+        await Fs.updateDoc(ref,upd);
+      },
+      async deleteAccount(uid,pid){
+        const u=auth.currentUser;
+        try{await Fs.deleteDoc(Fs.doc(db,'users',uid,'private','state'))}catch(e){}
+        if(pid){try{await Fs.deleteDoc(Fs.doc(db,'publicIds',pid))}catch(e){}}
+        await Fs.deleteDoc(Fs.doc(db,'users',uid));
+        await Au.deleteUser(u);
+      },
       resetPw:email=>Au.sendPasswordResetEmail(auth,email),
       async resend(){if(auth.currentUser)await Au.sendEmailVerification(auth.currentUser)},
       async reload(){if(!auth.currentUser)return null;await auth.currentUser.reload();try{await auth.currentUser.getIdToken(true)}catch(e){}return auth.currentUser},
@@ -790,7 +832,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       inviteSent:'অনুরোধ পাঠানো হয়েছে। {0} রাজি হলে তবেই গ্রুপে যুক্ত হবেন।',pendingB:'অপেক্ষায়',simAccept:'নমুনা: রাজি ধরুন',cancelInv:'বাতিল',addAria:'গ্রুপে যোগ করুন',
       searchNote:'নাম দেখে নিশ্চিত হয়ে "+" চাপুন। বন্ধু রাজি না হওয়া পর্যন্ত সে গ্রুপে ঢুকবে না এবং কোনো হিসাব দেখবে না।',
       histGroups:'গ্রুপের হিস্ট্রি',noGroupsHist:'এখনো কোনো শেষ হওয়া গ্রুপ নেই।',endedAuto:'এক মাস পূর্ণ হয়ে শেষ',endedManual:'হাতে শেষ করা',pastLast:'গত মাসের গ্রুপ',
-photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',photoNote:'আপনার পছন্দের যেকোনো ছবি দিতে পারবেন।',photoErr:'ছবিটি খোলা গেল না। অন্য ছবি দিন।',auEmail:'ইমেইল',phEmail:'যেমন name@gmail.com',auBirth:'জন্ম তারিখ',auGender:'লিঙ্গ',choose:'বেছে নিন',gM:'পুরুষ',gF:'নারী',gO:'অন্যান্য',gN:'বলতে চাই না',auPhone:'মোবাইল নম্বর (দেশের কোডসহ)',auPass2:'পাসওয়ার্ড আবার লিখুন',lnkTerms:'শর্তাবলী',lnkPriv:'গোপনীয়তা নীতি',auTerms:'আমি শর্ত ও গোপনীয়তা নীতিতে সম্মত',
+delT:'অ্যাকাউন্ট মুছে ফেলুন',delNote:'চাইলে আপনার অ্যাকাউন্ট ও সব তথ্য চিরতরে মুছে ফেলতে পারেন।',delOpen:'অ্যাকাউন্ট মুছুন',delWarn:'সতর্কতা: এটি ফেরানো যাবে না। আপনার সব হিসাব, প্রোফাইল ও আইডি মুছে যাবে। যৌথ গ্রুপ থেকে আপনি বের হয়ে যাবেন এবং সেখানে আপনার নাম মুছে যাবে।',delPass:'নিশ্চিত করতে পাসওয়ার্ড দিন',delGo:'হ্যাঁ, চিরতরে মুছে ফেলুন',delNo:'না, থাক',delBusy:'মুছে ফেলা হচ্ছে…',delFail:'মোছা যায়নি। পাসওয়ার্ড ঠিক আছে কি দেখুন ও আবার চেষ্টা করুন।',delDone:'আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে।',helpMailT:'আরও সাহায্য লাগবে?',helpMailN:'উত্তর না পেলে আমাদের ইমেইল করুন। বোতামে চাপলে আপনার ইমেইল অ্যাপ খুলবে।',helpMailB:'ইমেইল পাঠান',photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',photoNote:'আপনার পছন্দের যেকোনো ছবি দিতে পারবেন।',photoErr:'ছবিটি খোলা গেল না। অন্য ছবি দিন।',auEmail:'ইমেইল',phEmail:'যেমন name@gmail.com',auBirth:'জন্ম তারিখ',auGender:'লিঙ্গ',choose:'বেছে নিন',gM:'পুরুষ',gF:'নারী',gO:'অন্যান্য',gN:'বলতে চাই না',auPhone:'মোবাইল নম্বর (দেশের কোডসহ)',auPass2:'পাসওয়ার্ড আবার লিখুন',lnkTerms:'শর্তাবলী',lnkPriv:'গোপনীয়তা নীতি',auTerms:'আমি শর্ত ও গোপনীয়তা নীতিতে সম্মত',
       errEmail:'সঠিক ইমেইল লিখুন।',errPhone:'সঠিক মোবাইল নম্বর লিখুন, দেশের কোডসহ।',errBirth:'সঠিক জন্ম তারিখ দিন।',errGender:'লিঙ্গ বেছে নিন।',errPass2:'দুটি পাসওয়ার্ড মিলছে না।',errTerms:'এগিয়ে যেতে শর্তে সম্মতি দিন।',
       vOnlineSent:'আমরা {0} ঠিকানায় একটি যাচাইয়ের লিংক পাঠিয়েছি। ইমেইল খুলে লিংকে চাপ দিন (না পেলে Spam বা Junk ফোল্ডার দেখুন), তারপর এখানে ফিরে এসে নিচের বাটন চাপুন।',vDoneBtn:'আমি যাচাই করেছি',vNotYet:'এখনো যাচাই হয়নি। লিংকে চাপ দিয়েছেন তো?',resentOk:'আবার পাঠানো হয়েছে।',googleBtn:'Google দিয়ে চালিয়ে যান',orT:'অথবা',resetSent:'পাসওয়ার্ড বদলানোর লিংক {0} ঠিকানায় পাঠানো হয়েছে।',needEmailFirst:'আগে উপরে ইমেইল লিখুন।',errNet:'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।',errBusy:'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।',errEmailUsed:'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWeak:'পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৬ অক্ষর)।',errOnlineEmail:'ইমেইল দিয়ে লগইন করুন।',errGeneric:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',offlineFallback:'অনলাইন সেবায় যুক্ত হওয়া যায়নি, তাই নমুনা মোডে চলছে।',onlineGroupNote:'সাবধান: গ্রুপে অন্যদের যোগ করে সবার সাথে ভাগাভাগি করার সুবিধা পরের আপডেটে আসছে। এখন গ্রুপের খাতা শুধু আপনার নিজের ফোনেই থাকবে।',inviteSoon:'আইডি পাওয়া গেছে। সদস্য যোগ করার সুবিধা পরের আপডেটে চালু হবে।',loadingT:'অপেক্ষা করুন…',notifT:'নোটিফিকেশন',nbSound:'🔊 সাউন্ড চালু করুন',nbNotif:'🔔 অ্যালার্টের অনুমতি দিন',remBy:'যোগ করেছেন: {0}',nbNone:'এখন কোনো নোটিফিকেশন নেই।',nbOpenNew:'নতুন রিমাইন্ডার দিন',nbNow:'এখনই!',nbNote:'অ্যাপ খোলা থাকলে সবার ফোনে সাউন্ডসহ অ্যালার্ম বাজবে। অ্যাপ বন্ধ থাকলেও বার্তা পেতে নিচের "ফোনে নোটিফিকেশন" চালু করুন।',remSentG:'গ্রুপের সবার কাছে পাঠানো হয়েছে: {0}',menuGroup:'গ্রুপ',mkGroup:'গ্রুপ তৈরি করুন',gHistM:'গত মাসের গ্রুপ হিস্ট্রি',pViewM:'ব্যক্তিগত হিসাব দেখুন',pHistM:'গত মাসের হিসাবের হিস্ট্রি',langSet:'ভাষা সেটিং',helpT:'হেল্প',helpSoon:'সাহায্যের তথ্য শীঘ্রই যোগ হবে।',invT:'গ্রুপের আমন্ত্রণ',invLine:'{0} আপনাকে "{1}" গ্রুপে যোগ হতে ডেকেছেন।',invYes:'গ্রহণ করুন',invNo:'বাদ দিন',errHaveGroup:'আপনার একটি চলমান গ্রুপ আছে। আগে সেটি শেষ করুন, তারপর গ্রহণ করুন।',errInvite:'কাজটি করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',onlyOwner:'শুধু যিনি গ্রুপ খুলেছেন তিনিই নতুন সদস্য যোগ করতে ও গ্রুপ শেষ করতে পারবেন।',notifInv:'নতুন গ্রুপ আমন্ত্রণ',vTitle:'ইমেইল যাচাই করুন',vSent:'আমরা {0} ঠিকানায় ৬ সংখ্যার কোড পাঠিয়েছি। কোডটি নিচে লিখুন।',vSample:'নমুনা: আসলে কোনো ইমেইল যায় না। আপনার কোড: {0}',vCode:'যাচাইয়ের কোড',vGo:'যাচাই করুন',vResend:'আবার কোড পাঠান',errCode:'কোডটি ঠিক নয়।',vDone:'অ্যাকাউন্ট তৈরি হয়েছে!',vYourId:'আপনার ইউনিক আইডি',vIdNote:'এই আইডি দিয়ে বন্ধুরা আপনাকে গ্রুপে যোগ করতে পারবে।',vStart:'শুরু করুন',logIn:'লগইন',signUp:'নতুন অ্যাকাউন্ট',auName:'আপনার নাম',auContact:'ইমেইল অথবা মোবাইল নম্বর',phContact:'যেমন name@gmail.com বা +60123456789',auPass:'পাসওয়ার্ড',passHint:'কমপক্ষে ৬টি অক্ষর',showP:'দেখান',hideP:'লুকান',forgot:'পাসওয়ার্ড ভুলে গেছেন?',forgotMsg:'নমুনায় পাসওয়ার্ড ফিরে পাওয়া যায় না। আসল সংস্করণে ইমেইল বা মোবাইলে কোড যাবে।',authDemo:'অ্যাকাউন্ট ছাড়া নমুনা দেখুন',authNote:'নমুনায় অ্যাকাউন্ট শুধু এই ফোনেই থাকে। আসল লগইন, ডাটাবেস যুক্ত হলে কাজ করবে।',logOut:'লগআউট',createAcc:'অ্যাকাউন্ট খুলুন',errAuName:'আপনার নাম লিখুন।',errContact:'সঠিক ইমেইল বা মোবাইল নম্বর লিখুন।',errPass:'পাসওয়ার্ড কমপক্ষে ৬টি অক্ষরের হতে হবে।',errExists:'এই ইমেইল বা নম্বর দিয়ে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWrong:'ইমেইল, নম্বর বা পাসওয়ার্ড ঠিক নয়।',
       scanSampleNote:'এটি একটি নমুনা বিল। নামগুলো আর দাম উদাহরণ।',scanKeep:'অন্তত একটি পণ্য রাখুন।',scanFlagTxt:'দেখে নিন: অ্যাপ ছবি পড়ে এই তালিকা বানিয়েছে, ভুল থাকতে পারে।'
@@ -836,7 +878,7 @@ photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',pho
       inviteSent:'Request sent. {0} will join only after accepting.',pendingB:'Waiting',simAccept:'Sample: pretend they accepted',cancelInv:'Cancel',addAria:'Add to group',
       searchNote:'Check the name, then tap "+". Your friend will not enter the group or see any records until they accept.',
       histGroups:'Group history',noGroupsHist:'No finished groups yet.',endedAuto:'Ended after one month',endedManual:'Ended manually',pastLast:'Last month group',
-photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any picture you like.',photoErr:'Could not open that picture. Try another.',auEmail:'Email',phEmail:'e.g. name@gmail.com',auBirth:'Date of birth',auGender:'Gender',choose:'Choose',gM:'Male',gF:'Female',gO:'Other',gN:'Prefer not to say',auPhone:'Mobile number (with country code)',auPass2:'Repeat password',lnkTerms:'Terms of Use',lnkPriv:'Privacy Policy',auTerms:'I agree to the terms and privacy policy',
+delT:'Delete account',delNote:'You can permanently delete your account and all your data.',delOpen:'Delete account',delWarn:'Warning: this cannot be undone. All your records, profile and ID will be erased. You will leave shared groups and your name will be removed there.',delPass:'Enter your password to confirm',delGo:'Yes, delete permanently',delNo:'No, keep it',delBusy:'Deleting…',delFail:'Could not delete. Check your password and try again.',delDone:'Your account has been deleted.',helpMailT:'Need more help?',helpMailN:'If you cannot find an answer, email us. The button opens your email app.',helpMailB:'Send an email',photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any picture you like.',photoErr:'Could not open that picture. Try another.',auEmail:'Email',phEmail:'e.g. name@gmail.com',auBirth:'Date of birth',auGender:'Gender',choose:'Choose',gM:'Male',gF:'Female',gO:'Other',gN:'Prefer not to say',auPhone:'Mobile number (with country code)',auPass2:'Repeat password',lnkTerms:'Terms of Use',lnkPriv:'Privacy Policy',auTerms:'I agree to the terms and privacy policy',
       errEmail:'Enter a valid email.',errPhone:'Enter a valid mobile number with the country code.',errBirth:'Enter a valid date of birth.',errGender:'Choose a gender.',errPass2:'The two passwords do not match.',errTerms:'Please agree to the terms to continue.',
       vOnlineSent:'We sent a verification link to {0}. Open your email and tap the link (check Spam or Junk if you cannot find it), then come back here and tap the button below.',vDoneBtn:'I have verified',vNotYet:'Not verified yet. Did you tap the link?',resentOk:'Sent again.',googleBtn:'Continue with Google',orT:'or',resetSent:'A password reset link was sent to {0}.',needEmailFirst:'Write your email above first.',errNet:'Network problem. Please try again.',errBusy:'Too many attempts. Try again a little later.',errEmailUsed:'This email already has an account. Please log in.',errWeak:'Choose a stronger password (at least 6 characters).',errOnlineEmail:'Please log in with your email.',errGeneric:'Something went wrong. Please try again.',offlineFallback:'Could not connect to the online service, so the sample mode is running.',onlineGroupNote:'Note: adding others and sharing a group with them comes in the next update. For now the group book stays only on your own phone.',inviteSoon:'ID found. Adding members will be switched on in the next update.',loadingT:'Please wait…',notifT:'Notifications',nbSound:'🔊 Turn on sound',nbNotif:'🔔 Allow alerts',remBy:'Added by: {0}',nbNone:'No notifications right now.',nbOpenNew:'Add a new reminder',nbNow:'Now!',nbNote:'While the app is open, everyone gets an alarm with sound. To get alerts even when the app is closed, turn on "Phone notifications" below.',remSentG:'Sent to everyone in the group: {0}',menuGroup:'Group',mkGroup:'Create a group',gHistM:'Last month group history',pViewM:'View personal account',pHistM:'Last month history',langSet:'Language setting',helpT:'Help',helpSoon:'Help information will be added soon.',invT:'Group invitations',invLine:'{0} invited you to join the group "{1}".',invYes:'Accept',invNo:'Decline',errHaveGroup:'You already have a running group. End it first, then accept.',errInvite:'That did not work. Check your internet and try again.',onlyOwner:'Only the person who opened the group can add members or end it.',notifInv:'New group invitation',vTitle:'Verify your email',vSent:'We sent a 6-digit code to {0}. Enter it below.',vSample:'Sample: no real email is sent. Your code: {0}',vCode:'Verification code',vGo:'Verify',vResend:'Send code again',errCode:'The code is not correct.',vDone:'Account created!',vYourId:'Your unique ID',vIdNote:'Friends can use this ID to add you to their group.',vStart:'Get started',logIn:'Log in',signUp:'Create account',auName:'Your name',auContact:'Email or mobile number',phContact:'e.g. name@gmail.com or +60123456789',auPass:'Password',passHint:'At least 6 characters',showP:'Show',hideP:'Hide',forgot:'Forgot password?',forgotMsg:'Password recovery is not available in this sample. In the real version a code will be sent to your email or mobile.',authDemo:'Look around without an account',authNote:'In this sample, accounts stay on this phone only. Real login will work once the real database is connected.',logOut:'Log out',createAcc:'Create account',errAuName:'Enter your name.',errContact:'Enter a valid email or mobile number.',errPass:'The password must be at least 6 characters.',errExists:'An account with this email or number already exists. Please log in.',errWrong:'The email, number or password is not correct.',
       scanSampleNote:'This is a sample bill. The names and prices are examples.',scanKeep:'Keep at least one item.',scanFlagTxt:'Please check: the app read the photo to make this list, so it may have mistakes.'
@@ -1230,7 +1272,8 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     if(curView==='Remind')renderRemind();
     renderNbar();
     renderInvites();
-    if(curView==='Profile'){$('pfName').value=state.profile.name;$('pfCountry').value=state.profile.country;$('pfLang').value=L();renderSlideMgr()}
+    if(curView==='Help')renderHelp();
+    if(curView==='Profile'){$('pfName').value=state.profile.name;$('pfCountry').value=state.profile.country;$('pfLang').value=L();renderSlideMgr();$('delCard').hidden=!(ONLINE&&FB&&cloudUid)}
   }
   function show(v){
     curView=v;
@@ -1890,6 +1933,55 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     twoTap(this,'reset',function(){var pr=state.profile,lg=state.lang;state={lang:lg,customItems:[],profile:pr,group:null,pastGroups:[],entries:[]};save();builtFor=null;show('Home')},T('sureReset'));
   });
 
+  // ---- অ্যাকাউন্ট মুছে ফেলা ----
+  $('delOpen').addEventListener('click',function(){$('delBox').hidden=false;$('delErr').textContent='';$('delPass').value='';$('delPassF').hidden=(FB.provider()==='google');this.hidden=true});
+  $('delNo').addEventListener('click',function(){$('delBox').hidden=true;$('delOpen').hidden=false});
+  $('delGo').addEventListener('click',function(){
+    if(!(ONLINE&&FB&&cloudUid))return;
+    var uid=cloudUid,pid=state&&state.profile?state.profile.id:'',btn=this,err=$('delErr');
+    if(FB.provider()!=='google'&&!$('delPass').value){err.textContent=T('delFail');return}
+    btn.disabled=true;err.textContent=T('delBusy');
+    FB.reauth($('delPass').value).then(function(){
+      cloudUid=null;clearTimeout(cloudTimer);stopSync();
+      var gs=lastGroups.slice(),iv=lastInv.slice();
+      return PUSH.unsub().then(function(){
+        return Promise.all(iv.map(function(g){return FB.decline(g.id,uid).catch(function(){})}))
+      }).then(function(){
+        return gs.reduce(function(p,g){return p.then(function(){return FB.leaveGroup(g.id,uid).catch(function(){})})},Promise.resolve())
+      }).then(function(){return FB.deleteAccount(uid,pid)});
+    }).then(function(){
+      try{localStorage.removeItem('probashi-hisab-v3-fb-'+uid);localStorage.removeItem('bh-push-'+uid)}catch(e){}
+      setSess(null);state=null;KEY='probashi-hisab-v3';
+      btn.disabled=false;$('delBox').hidden=true;$('delOpen').hidden=false;
+      document.body.classList.add('authing');
+      authCard('main');setMode('in');applyLang();show('Auth');
+      alert(T('delDone'));
+    }).catch(function(e){
+      btn.disabled=false;cloudUid=uid;
+      err.textContent=T('delFail');
+      try{startSync()}catch(x){}
+    });
+  });
+
+  // ---- সাহায্য পাতা ----
+  var FAQ=[
+   ['কীভাবে খরচ লিখব?','How do I add an expense?','হোম পেজে নিচের “+” বা খরচ লেখার ঘরে ধরন, পরিমাণ ও বিবরণ দিয়ে সংরক্ষণ করুন। সেভ হলে সাথে সাথে তালিকা ও মোট হিসাবে যোগ হবে।','On the home page use the add button or entry box: choose the type, amount and note, then save. It is added to your list and totals right away.'],
+   ['ভুল লিখলে কী করব?','I entered something wrong.','তালিকায় সেই লাইনটি খুলে মুছে দিন, তারপর সঠিকভাবে আবার লিখুন।','Open that line in your list, delete it, and add it again correctly.'],
+   ['যৌথ গ্রুপ কীভাবে বানাব?','How do I make a shared group?','মেনু থেকে গ্রুপ খুলে নতুন গ্রুপ বানান। বন্ধুর আইডি (যেমন SH-AB12C) দিয়ে আমন্ত্রণ পাঠান। সে গ্রহণ করলে দুজনেই একই হিসাব দেখবেন। আপনার আইডি প্রোফাইলে আছে।','Open Group from the menu and create one. Invite a friend with their ID (like SH-AB12C). Once they accept you both see the same account. Your own ID is in Profile.'],
+   ['রিমাইন্ডার কীভাবে কাজ করে?','How do reminders work?','রিমাইন্ডার পাতায় লেখা ও সময় দিন। সময় হলে অ্যাপে শব্দ ও কম্পন হবে। গ্রুপের রিমাইন্ডার সবার কাছে যাবে।','Add a text and time in Reminders. At that time the app sounds and vibrates. Group reminders reach everyone in the group.'],
+   ['অ্যাপ বন্ধ থাকলে নোটিফিকেশন আসবে?','Will I get notifications when the app is closed?','মেনু → নোটিফিকেশন থেকে চালু করুন ও “Allow” দিন। আইফোনে আগে Safari-তে শেয়ার বোতাম → “Add to Home Screen” করে হোম স্ক্রিনের আইকন থেকে অ্যাপ খুলতে হবে, তারপর চালু করুন। আইফোনে শব্দ ও কম্পন ফোনের নিজস্ব সেটিং অনুযায়ী হয়।','Turn it on in Menu → Notification and tap Allow. On iPhone first use Safari’s Share → Add to Home Screen, open the app from that icon, then turn it on. On iPhone the sound and vibration follow the phone’s own settings.'],
+   ['স্টেটমেন্ট কীভাবে নামাব?','How do I download a statement?','মেনু থেকে স্টেটমেন্ট খুলে মাস বেছে PDF ডাউনলোড করুন।','Open Statement from the menu, choose the month and download the PDF.'],
+   ['ইমেইলে যাচাই লিংক আসছে না।','The verification email is not arriving.','Spam বা Junk ফোল্ডার দেখুন, কয়েক মিনিট অপেক্ষা করুন, তারপর “আবার পাঠান” চাপুন। ইমেইল ঠিকানা ঠিক আছে কি দেখুন।','Check Spam or Junk, wait a few minutes, then tap Resend. Make sure the email address is right.'],
+   ['পাসওয়ার্ড ভুলে গেছি।','I forgot my password.','লগইন পাতায় “পাসওয়ার্ড ভুলে গেছেন?” চাপুন। ইমেইলে একটি লিংক যাবে, সেখান থেকে নতুন পাসওয়ার্ড দিন।','On the login page tap Forgot password. A link is emailed to you where you can set a new one.'],
+   ['আমার তথ্য কি নিরাপদ?','Is my data safe?','আপনার হিসাব শুধু আপনার অ্যাকাউন্টে থাকে। গ্রুপের সদস্য ছাড়া কেউ গ্রুপের হিসাব দেখে না। বিস্তারিত গোপনীয়তা নীতিতে আছে।','Your records stay in your account. Only group members can see a group’s account. Details are in the Privacy Policy.'],
+   ['অ্যাকাউন্ট কীভাবে মুছব?','How do I delete my account?','মেনু → প্রোফাইল-এর নিচে “অ্যাকাউন্ট মুছে ফেলুন” অংশ আছে। এটি ফেরানো যায় না।','In Menu → Profile there is a Delete account section at the bottom. It cannot be undone.']
+  ];
+  function renderHelp(){
+    var el=$('helpList');if(!el)return;var bn=(L()==='bn');
+    el.innerHTML=FAQ.map(function(f){return '<details class="faq"><summary>'+(bn?f[0]:f[1])+'</summary><p class="note">'+(bn?f[2]:f[3])+'</p></details>'}).join('');
+  }
+  $('helpMail').addEventListener('click',function(){location.href='mailto:'+['Ifranulrahmanshanto111','gmail.com'].join('@')+'?subject=BazarHisab'});
+
   // লগইন ও অ্যাকাউন্ট (নমুনা: তথ্য শুধু এই ব্রাউজারে থাকে)
   var authMode='in';
   function getAccs(){var r=null;try{r=localStorage.getItem(ACCS)}catch(e){r=memAcc}try{return r?JSON.parse(r):[]}catch(e){return []}}
@@ -2012,7 +2104,9 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     }));
     save();renderAll();
   }
+  var lastGroups=[],lastInv=[];
   function onCloudGroups(list){
+    lastGroups=list;
     if(!state||!cloudUid)return;
     var act=list.filter(gActive).sort(function(a,b){return a.start<b.start?1:a.start>b.start?-1:(a.id<b.id?1:-1)})[0]||null;
     cloudG=act;
@@ -2033,6 +2127,7 @@ photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any
     save();renderAll();
   }
   function onCloudInvites(list){
+    lastInv=list;
     if(!state)return;
     invites=list.filter(function(g){return gActive(g)&&(g.invitedUids||[]).indexOf(cloudUid)>=0});
     invites.forEach(function(g){
