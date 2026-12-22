@@ -2059,13 +2059,20 @@ delT:'Delete account',delNote:'You can permanently delete your account and all y
   function cloudEntry(x){
     return JSON.parse(JSON.stringify({id:x.id,type:x.type,amt:x.amt,cat:x.cat,note:x.note||'',noteEn:x.noteEn||'',items:x.items||[],date:x.date,by:x.by==='me'?myPid():x.by,byUid:cloudUid,byName:x.by==='me'?pname():''}));
   }
+  function gNotify(gid,ce){
+    try{
+      if(PUSH.status()==='offline')return;
+      var t=(ce.byName||pname())+' · '+money(ce.amt)+(ce.note?' ('+String(ce.note).slice(0,60)+')':'');
+      PUSH.call('/notify',{gid:gid,text:'👥 '+(ce.type==='deposit'?'জমা: ':'খরচ: ')+t}).catch(function(){});
+    }catch(e){}
+  }
   function gPushNew(){
     if(!ONLINE||!FB||!cloudUid||!state||!state.group||!state.group.shared)return;
     var gid=state.group.id;
     state.entries.forEach(function(x){
       if(x.scope!=='group'||x.gid!==gid||x.byUid||x.ex)return;
       x.byUid=cloudUid;
-      try{FB.addGEntry(gid,cloudEntry(x)).catch(function(){})}catch(e){}
+      try{var ce=cloudEntry(x);FB.addGEntry(gid,ce).then(function(){gNotify(gid,ce)}).catch(function(){})}catch(e){}
     });
   }
   function migrateLocal(){
