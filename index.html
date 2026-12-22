@@ -717,6 +717,7 @@ if(window.BH.online){
       },
       token:async()=>{try{return auth.currentUser?await auth.currentUser.getIdToken():null}catch(e){return null}},
       signOut:()=>Au.signOut(auth),
+      email(){const u=auth.currentUser;return u&&u.email?String(u.email).toLowerCase():''},
       provider(){const u=auth.currentUser;return u&&u.providerData&&u.providerData.some(p=>p.providerId==='google.com')?'google':'password'},
       async reauth(pass){
         const u=auth.currentUser;if(!u)throw {code:'auth/no-user'};
@@ -2036,7 +2037,7 @@ delT:'Delete account',delNote:'You can permanently delete your account and all y
 
   // ---- অ্যাডমিন (শুধু মালিক; Firestore নিয়মও যাচাই করে) ----
   var ADMIN_MAIL=['ifranulrahmanshanto','gmail.com'].join('@');
-  function isAdminUser(){return !!(ONLINE&&FB&&cloudUid&&state&&state.profile&&String(state.profile.email||'').toLowerCase()===ADMIN_MAIL)}
+  function isAdminUser(){try{return !!(ONLINE&&FB&&cloudUid&&FB.email()===ADMIN_MAIL)}catch(e){return false}}
   function loadAdmin(){
     if(!isAdminUser()){show('Home');return}
     $('admMsg').textContent='…';
