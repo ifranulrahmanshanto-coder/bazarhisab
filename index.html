@@ -584,6 +584,12 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
             <div class="adm-st"><small>হোল্ড / ব্লক</small><b id="admBlk">–</b></div>
             <div class="adm-st"><small>গড় ব্যবহার সময়</small><b id="admAvg">–</b></div>
           </div>
+          <div class="adm-card"><h3>💰 প্রতিদিনের লেনদেন (৳ টাকায়)</h3>
+            <div class="adm-grid"><div class="adm-st a"><small>আজ মোট</small><b id="txToday">–</b></div><div class="adm-st b"><small>গত ৭ দিন</small><b id="txWeek">–</b></div><div class="adm-st d"><small>এই মাস</small><b id="txMonth">–</b></div><div class="adm-st c"><small>আজ এন্ট্রি</small><b id="txN">–</b></div></div>
+            <div class="adm-bars" id="txBars"></div><div class="adm-lbl" id="txBarL"></div>
+            <div id="txCur" style="margin-top:10px;font-size:13px"></div>
+            <p class="note" id="txNote"></p>
+          </div>
           <div class="adm-card"><h3>গত ১৪ দিনে নতুন সাইন-আপ</h3><div class="adm-bars" id="admBars"></div><div class="adm-lbl" id="admBarL"></div></div>
           <div class="adm-card"><h3>দেশ অনুযায়ী</h3><div id="admCty"></div></div>
           <button type="button" class="adm-btn" id="admReload" style="width:100%">🔄 নতুন করে আনুন</button>
@@ -843,6 +849,9 @@ if(window.BH.online){
       adminDelMsg:id=>Fs.deleteDoc(Fs.doc(db,'adminMsgs',id)),
       watchSlides:cb=>Fs.onSnapshot(Fs.collection(db,'slides'),s=>cb(s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.ord||0)-(b.ord||0))),()=>{}),
       slideAdd(img,bn,en){const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);return Fs.setDoc(Fs.doc(db,'slides',id),{img:img,bn:bn||'',en:en||'',ord:Date.now()})},
+      statAdd(cur,type,amt){const day=new Date(),z=n=>('0'+n).slice(-2),dk=day.getFullYear()+'-'+z(day.getMonth()+1)+'-'+z(day.getDate());
+        const f=type==='income'?'inc':'amt';return Fs.setDoc(Fs.doc(db,'stats',dk+'_'+cur),{day:dk,cur:cur,[f]:Fs.increment(amt),n:Fs.increment(1)},{merge:true})},
+      async adminStats(){const q=await Fs.getDocs(Fs.collection(db,'stats'));return q.docs.map(d=>d.data())},
       slideDel:id=>Fs.deleteDoc(Fs.doc(db,'slides',id)),
       slideOrd:(id,ord)=>Fs.updateDoc(Fs.doc(db,'slides',id),{ord:ord}),
       watchAdminMsgs(uid,cb){let a=[],b=[];const f=()=>cb(a.concat(b).sort((x,y)=>y.at-x.at));
@@ -2025,13 +2034,19 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
       if(r.orig&&r.orig!==nb&&nb!==r.en)nb+=' ('+(r.en||r.orig)+')';
       state.entries.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),scope:sc,gid:(sc==='group'&&state.group)?state.group.id:undefined,type:'expense',amt:Math.round(r.price*100)/100,cat:'grocery',note:nb,noteEn:ne,by:sc==='group'?by:'me',date:todayStr()});
     });
+    statPing(keep.map(function(r){return {type:'expense',amt:r.price}}));
     save();closeAll();renderAll();
   });
+  function statPing(l){
+    if(!(ONLINE&&FB&&cloudUid&&FB.statAdd))return;
+    try{var c=cur();l.forEach(function(x){var a=Math.round(+x.amt*100)/100;if(a>0&&a<1e8)FB.statAdd(c,x.type==='expense'?'expense':'income',a).catch(function(){})})}catch(e){}
+  }
   $('aCancel').addEventListener('click',closeAll);
   $('aSave').addEventListener('click',function(){
     var amt=parseNum($('aAmt').value),err=$('aErr');
     if(!(amt>0)){err.textContent=T('errAmt');$('aAmt').focus();return}
     state.entries.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),scope:sheetScope,gid:(sheetScope==='group'&&state.group)?state.group.id:undefined,type:sheetKind,amt:amt,cat:$('aCat').value,note:$('aNote').value.trim(),by:sheetScope==='group'?$('aBy').value:'me',date:todayStr(),items:sheetKind==='expense'?sel.slice():[]});
+    statPing([{type:sheetKind,amt:amt}]);
     save();closeAll();renderAll();
   });
   $('aAmt').addEventListener('keydown',function(e){if(e.key==='Enter')$('aSave').click()});
@@ -2283,9 +2298,35 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
       $('admBarL').innerHTML=days.map(function(d0){return '<span>'+new Date(d0).getDate()+'</span>'}).join('');
       var cc={};l.forEach(function(x){cc[x.country||'—']=(cc[x.country||'—']||0)+1});
       $('admCty').innerHTML=Object.keys(cc).sort(function(a,b){return cc[b]-cc[a]}).slice(0,8).map(function(k){return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:34px">'+esc(k)+'</span><div style="flex:1;background:var(--line);border-radius:6px;height:10px"><div style="width:'+Math.round(cc[k]/l.length*100)+'%;height:10px;border-radius:6px;background:var(--gold)"></div></div><b>'+cc[k]+'</b></div>'}).join('');
-      admView();$('admMsg').textContent='';
+      admView();$('admMsg').textContent='';loadTx();
     }).catch(function(){$('admMsg').textContent='পড়া যায়নি। Firebase Rules (v5) Publish করা আছে কি দেখুন।'});
     if(!ADM.cUn){ADM.cUn=FB.watchAdminChats(function(c){ADM.chats=c;$('admChatDot').hidden=!c.some(function(x){return x.unreadAdmin});renderChList()})}
+  }
+  var RATE={BDT:1,MYR:26,SAR:32,AED:33,QAR:33,KWD:395,OMR:315,SGD:90,GBP:155,USD:122,EUR:132,JPY:0.8},rateLive=false;
+  function loadRates(){
+    if(rateLive)return Promise.resolve();
+    return fetch('https://open.er-api.com/v6/latest/BDT').then(function(r){return r.json()}).then(function(j){
+      if(j&&j.rates){Object.keys(RATE).forEach(function(k){if(j.rates[k])RATE[k]=1/j.rates[k]});rateLive=true}
+    }).catch(function(){});
+  }
+  function taka(n){return '৳ '+Math.round(n).toLocaleString('en-US')}
+  function loadTx(){
+    Promise.all([FB.adminStats(),loadRates()]).then(function(a){
+      var rows=a[0],z=function(n){return ('0'+n).slice(-2)},dk=function(d){return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+      var days=[],i;for(i=13;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(dk(d))}
+      var tot={},cnt={},curToday={};
+      rows.forEach(function(r){var v=((r.amt||0)+(r.inc||0))*(RATE[r.cur]||0);tot[r.day]=(tot[r.day]||0)+v;cnt[r.day]=(cnt[r.day]||0)+(r.n||0);
+        if(r.day===days[13]){var o=curToday[r.cur]||(curToday[r.cur]={e:0,i:0,n:0});o.e+=r.amt||0;o.i+=r.inc||0;o.n+=r.n||0}});
+      var today=days[13],mon=today.slice(0,7),w=0,m=0;
+      days.slice(7).forEach(function(k){w+=tot[k]||0});Object.keys(tot).forEach(function(k){if(k.slice(0,7)===mon)m+=tot[k]});
+      $('txToday').textContent=taka(tot[today]||0);$('txWeek').textContent=taka(w);$('txMonth').textContent=taka(m);$('txN').textContent=cnt[today]||0;
+      var mx=Math.max.apply(null,days.map(function(k){return tot[k]||0}).concat([1]));
+      $('txBars').innerHTML=days.map(function(k){var v=tot[k]||0;return '<div style="height:'+Math.max(3,Math.round(v/mx*100))+'%" title="'+k+': '+taka(v)+'"><span>'+(v?(v>=1e5?Math.round(v/1e3)+'k':Math.round(v)):'')+'</span></div>'}).join('');
+      $('txBarL').innerHTML=days.map(function(k){return '<span>'+(+k.slice(8))+'</span>'}).join('');
+      var ks=Object.keys(curToday);
+      $('txCur').innerHTML=ks.length?'<b>আজ দেশ/মুদ্রা অনুযায়ী</b>'+ks.map(function(c){var o=curToday[c];return '<div style="display:flex;justify-content:space-between;margin:4px 0"><span>'+esc(c)+' · '+o.n+' টি</span><span>খরচ '+Math.round(o.e)+' · জমা '+Math.round(o.i)+' ≈ '+taka((o.e+o.i)*(RATE[c]||0))+'</span></div>'}).join(''):'<span class="note">আজ এখনো কোনো লেনদেন নেই।</span>';
+      $('txNote').textContent=(rateLive?'লাইভ রেটে রূপান্তর।':'আনুমানিক রেটে রূপান্তর (লাইভ রেট আনা যায়নি)।')+' খরচ + জমা মিলিয়ে হিসাব। শুধু এই আপডেটের পর থেকে যোগ হওয়া এন্ট্রি গোনা হয়।';
+    }).catch(function(){$('txNote').textContent='লেনদেনের তথ্য আনা যায়নি। Rules Publish করেছেন কি?'});
   }
   function admView(){
     var q=($('admQ').value||'').toLowerCase().trim(),f=ADM.f,wk=Date.now()-7*86400000;
