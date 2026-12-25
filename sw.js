@@ -6,7 +6,7 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 
 self.addEventListener('push', function (e) {
   e.waitUntil((async function () {
-    var body = 'আপনার একটি রিমাইন্ডার আছে', tag = 'bh-rem';
+    var body = 'আপনার একটি রিমাইন্ডার আছে', tag = 'bh-rem', kind = 'rem', ids = [];
     try {
       var sub = await self.registration.pushManager.getSubscription();
       if (sub) {
@@ -18,13 +18,54 @@ self.addEventListener('push', function (e) {
         if (j && j.items && j.items.length) {
           body = j.items.map(function (i) { return i.text; }).join('\n');
           tag = 'bh-' + j.items[0].id;
+          ids = j.items.map(function (i) { return i.id; });
+          kind = j.items.some(function (i) { return i.kind === 'rem' || !i.kind; }) ? 'rem' : j.items[0].kind;
         }
       }
     } catch (err) { /* ফেল করলেও সাধারণ বার্তা দেখাবে */ }
-    await self.registration.showNotification('🔔 BazarHisab', {
-      body: body, tag: tag, renotify: true, requireInteraction: true, vibrate: [600, 200, 600, 200, 600, 200, 900], silent: false,
-      icon: 'icon-192.png', badge: 'icon-192.png', data: { url: './' }
-    });
+    var title = '🔔 BazarHisab';
+    var opt = { body: body, tag: tag, renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: './', ids: ids, kind: kind } };
+    if (kind === 'group') {
+      // গ্রুপে কেউ কেনাকাটা/এন্ট্রি করলে: সাধারণ, আলাদা ছন্দ
+      title = '👥 BazarHisab গ্রুপ';
+      opt.requireInteraction = false; opt.vibrate = [250, 120, 250]; opt.silent = false;
+    } else if (kind === 'soft') {
+      // সবার জন্য সাধারণ ছোট বার্তা: নরম, ছোট
+      title = '🛒 BazarHisab';
+      opt.requireInteraction = false; opt.vibrate = [120]; opt.silent = false;
+    } else {
+      // রিমাইন্ডার: আগের মতোই জোরালো
+      opt.requireInteraction = true; opt.vibrate = [600, 200, 600, 200, 600, 200, 900]; opt.silent = false;
+    }
+    try {
+      var cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      cl.forEach(function (c) { c.postMessage({ bhSound: kind }); });
+    } catch (err) { /* ঠিক আছে */ }
+    await self.registration.showNotification(title, opt);
+  })());
+});
+
+// নোটিফিকেশন টেনে সরালে (swipe) রিমাইন্ডার বন্ধ: সার্ভারকে জানাই, খোলা অ্যাপকে জানাই, আর পরে খুললে বন্ধ দেখানোর জন্য মনে রাখি
+self.addEventListener('notificationclose', function (e) {
+  var d = e.notification.data || {};
+  if (d.kind !== 'rem' || !d.ids || !d.ids.length) return;
+  e.waitUntil((async function () {
+    try {
+      var sub = await self.registration.pushManager.getSubscription();
+      if (sub) await fetch(PUSH_URL + '/ack', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint, ids: d.ids }) });
+    } catch (err) { /* ঠিক আছে */ }
+    try {
+      var c = await caches.open('bh-acks');
+      var old = [];
+      var r0 = await c.match('acks');
+      if (r0) old = await r0.json();
+      var all = old.concat(d.ids).slice(-50);
+      await c.put('acks', new Response(JSON.stringify(all)));
+    } catch (err) { /* ঠিক আছে */ }
+    try {
+      var cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      cl.forEach(function (c2) { c2.postMessage({ bhAck: d.ids }); });
+    } catch (err) { /* ঠিক আছে */ }
   })());
 });
 
