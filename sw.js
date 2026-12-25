@@ -35,7 +35,7 @@ self.addEventListener('push', function (e) {
       opt.requireInteraction = false; opt.vibrate = [120]; opt.silent = false;
     } else {
       // রিমাইন্ডার: আগের মতোই জোরালো
-      opt.requireInteraction = true; opt.vibrate = [600, 200, 600, 200, 600, 200, 900]; opt.silent = false;
+      opt.requireInteraction = true; opt.vibrate = [900, 300, 900, 300, 900, 300, 900, 300, 900, 300, 1200]; opt.silent = false;
     }
     try {
       var cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

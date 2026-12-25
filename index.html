@@ -997,7 +997,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       amount:'টাকার পরিমাণ',cat:'খাত',paidBy:'কে দিয়েছে',me:'(আমি)',note:'নোট (ঐচ্ছিক)',phNote:'যেমন চাল, ডাল, তেল',cancel:'বাদ দিন',add:'যোগ করুন',
       errAmt:'টাকার পরিমাণ সংখ্যায় লিখুন, যেমন ১২০ বা ৪৫.৫০।',errNoGroup:'যৌথ খরচের জন্য আগে মেনু থেকে "ব্যক্তি যোগ করুন" দিয়ে গ্রুপ বানান।',
       errIdFmt:'আইডি PH- দিয়ে শুরু হবে, যেমন SH-4821।',errSelf:'এটা আপনার নিজের আইডি।',errDup:'এই আইডি আগেই যোগ করা হয়েছে।',errName:'বন্ধুর নাম লিখুন।',errMax:'গ্রুপে আপনিসহ সর্বোচ্চ ১০ জন থাকতে পারবেন।',
-      sure:'নিশ্চিত?',del:'মুছুন',delLock:'শুধু যিনি যোগ করেছেন তিনিই মুছতে পারবেন',delQ:'এই এন্ট্রি মুছবেন?',delQG:'এটা গ্রুপের সবার হিসাব থেকে মুছে যাবে এবং সবাইকে জানানো হবে।',delQP:'এটা আপনার হিসাব থেকে মুছে যাবে।',delYes:'হ্যাঁ, মুছুন',delNo:'না, থাক',delDone:'মুছে ফেলা হয়েছে',paidSuffix:'{0} দিয়েছেন',example:'উদাহরণ',emptyMonth:'এই মাসে কিছু লেখা নেই।',defaultName:'আপনি',idPrefix:'আইডি: {0}',unknown:'অজানা',
+      sure:'নিশ্চিত?',del:'মুছুন',delLock:'শুধু যিনি গ্রুপ খুলেছেন তিনিই মুছতে পারবেন',delQ:'এই এন্ট্রি মুছবেন?',delQG:'এটা গ্রুপের সবার হিসাব থেকে মুছে যাবে এবং সবাইকে জানানো হবে।',delQP:'এটা আপনার হিসাব থেকে মুছে যাবে।',delYes:'হ্যাঁ, মুছুন',delNo:'না, থাক',delDone:'মুছে ফেলা হয়েছে',paidSuffix:'{0} দিয়েছেন',example:'উদাহরণ',emptyMonth:'এই মাসে কিছু লেখা নেই।',defaultName:'আপনি',idPrefix:'আইডি: {0}',unknown:'অজানা',
       c_grocery:'বাজার ও গ্রোসারি',c_food:'খাবার',c_rent:'বাসা ভাড়া',c_utilities:'বিদ্যুৎ, পানি, গ্যাস',c_mobile:'মোবাইল ও ইন্টারনেট',c_transport:'যাতায়াত',c_health:'চিকিৎসা',c_shopping:'কেনাকাটা',c_fun:'বিনোদন',c_other:'অন্যান্য',c_deposit:'জমা',
       scanCam:'ক্যামেরায় বিলের ছবি তুলুন',scanGal:'গ্যালারি থেকে নিন',scanDemo:'নমুনা বিল দিয়ে দেখুন',
       itemsL:'কী কিনেছেন? চেপে বেছে নিন',customPh:'অন্য জিনিসের নাম লিখুন',customAdd:'যোগ',selected:'বেছেছেন',
@@ -1043,7 +1043,7 @@ auMkt:'নতুন ফিচার ও অফারের খবর ইমে�
       amount:'Amount',cat:'Category',paidBy:'Paid by',me:'(me)',note:'Note (optional)',phNote:'e.g. rice, lentils, oil',cancel:'Cancel',add:'Add',
       errAmt:'Enter the amount as a number, like 120 or 45.50.',errNoGroup:'For group expenses, first add people from the menu with "Add person".',
       errIdFmt:'The ID starts with SH-, like SH-4821.',errSelf:'This is your own ID.',errDup:'This ID is already in your group.',errName:"Enter your friend's name.",errMax:'A group can have up to 10 people including you.',
-      sure:'Sure?',del:'Delete',delLock:'Only the person who added it can delete it',delQ:'Delete this entry?',delQG:'It will be removed from the group accounts and everyone will be notified.',delQP:'It will be removed from your accounts.',delYes:'Yes, delete',delNo:'No, keep',delDone:'Deleted',paidSuffix:'paid by {0}',example:'example',emptyMonth:'Nothing added this month.',defaultName:'You',idPrefix:'ID: {0}',unknown:'Unknown',
+      sure:'Sure?',del:'Delete',delLock:'Only the person who created the group can delete',delQ:'Delete this entry?',delQG:'It will be removed from the group accounts and everyone will be notified.',delQP:'It will be removed from your accounts.',delYes:'Yes, delete',delNo:'No, keep',delDone:'Deleted',paidSuffix:'paid by {0}',example:'example',emptyMonth:'Nothing added this month.',defaultName:'You',idPrefix:'ID: {0}',unknown:'Unknown',
       c_grocery:'Groceries',c_food:'Food',c_rent:'Rent',c_utilities:'Utilities',c_mobile:'Mobile & internet',c_transport:'Transport',c_health:'Health',c_shopping:'Shopping',c_fun:'Entertainment',c_other:'Other',c_deposit:'Saved',
       scanCam:'Take a photo of the bill',scanGal:'Choose from gallery',scanDemo:'Try a sample bill',
       itemsL:'What did you buy? Tap to select',customPh:'Type another item',customAdd:'Add',selected:'Selected',
@@ -1302,7 +1302,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     var nt=[itemsText(x),noteOf(x)].filter(Boolean).join(' · ');
     return '<div class="item"'+(ro?' style="grid-template-columns:8px 1fr auto"':'')+'><span class="dot" style="background:'+color+'"></span><div class="m"><b>'+esc(catLabel(x.cat))+'</b><small>'+esc(dt)+who+(nt?' · '+esc(nt):'')+(x.ex?' · '+esc(T('example')):'')+'</small></div><span class="a" style="color:'+color+'">'+(x.type==='deposit'?'+':'−')+esc(bn(x.amt))+'</span>'+(ro?'':canDel(x)?'<button type="button" class="del delx" data-id="'+esc(x.id)+'" aria-label="'+esc(T('del'))+'">🗑 '+esc(T('del'))+'</button>':'<span class="lockx" title="'+esc(T('delLock'))+'">🔒</span>')+'</div>';
   }
-  function canDel(x){return !(ONLINE&&x.scope==='group'&&x.byUid&&cloudUid&&x.byUid!==cloudUid)}
+  function canDel(x){if(ONLINE&&x.scope==='group'&&state.group&&state.group.shared)return !!state.group.mine;return true}
   function tileHtml(cls,label,val){return '<div class="tile '+cls+'"><small>'+esc(label)+'</small><b>'+esc(val)+'</b></div>'}
 
   function pTotals(){
@@ -1562,7 +1562,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     $('pushTest').hidden=(st!=='on');
   }
   function fireNotif(r){
-    try{if(notifState()==='granted'){var n=new Notification(T('remAlarmT'),{body:r.text,tag:'rem-'+r.id,renotify:true,requireInteraction:true,vibrate:[600,200,600,200,600,200,900]});n.onclick=function(){window.focus();n.close()}}}catch(e){}
+    try{if(notifState()==='granted'&&PUSH.status()!=='on'){var n=new Notification(T('remAlarmT'),{body:r.text,tag:'rem-'+r.id,renotify:true,requireInteraction:true,vibrate:[600,200,600,200,600,200,900]});n.onclick=function(){window.focus();n.close()}}}catch(e){}
   }
   function showAlarm(){
     var rs=ringing();
@@ -2120,7 +2120,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
       if(ev.target===el||ev.target.closest('.ok')){el.remove();return}
       if(!ev.target.closest('.no'))return;
       el.remove();
-      if(ONLINE&&FB&&grp&&dx.byUid&&state.group&&state.group.shared){
+      if(ONLINE&&FB&&grp&&state.group&&state.group.shared){
         FB.delGEntry(dx.gid,id).then(function(){gNotifyDel(dx.gid,dx)}).catch(function(){});
       }
       state.entries=state.entries.filter(function(x){return x.id!==id});save();renderAll();
@@ -2131,7 +2131,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     try{
       if(PUSH.status()==='offline')return;
       var t=pname()+' · '+(x.type==='deposit'?'জমা':'খরচ')+' '+money(x.amt)+(x.note?' ('+String(x.note).slice(0,40)+')':'');
-      PUSH.call('/notify',{gid:gid,text:'🗑 এন্ট্রি মুছেছেন: '+t}).catch(function(){});
+      PUSH.call('/notify',{gid:gid,text:('🗑 গ্রুপ থেকে মুছে ফেলা হয়েছে: '+t).slice(0,190)}).catch(function(){});
     }catch(e){}
   }
   var pending=null,timer=null;
