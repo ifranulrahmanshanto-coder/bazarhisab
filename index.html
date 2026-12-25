@@ -583,6 +583,8 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
         <p class="note" id="admMsg" role="status"></p>
         <div id="ap-dash">
           <div class="adm-grid">
+            <div class="adm-st b"><small>🟢 এখন অনলাইন</small><b id="admNow">–</b></div>
+            <div class="adm-st a"><small>আজ সক্রিয়</small><b id="admToday">–</b></div>
             <div class="adm-st a"><small>মোট ইউজার</small><b id="admCount">–</b></div>
             <div class="adm-st b"><small>৭ দিনে সক্রিয়</small><b id="admActive">–</b></div>
             <div class="adm-st d"><small>৭ দিনে নতুন</small><b id="admWeek">–</b></div>
@@ -590,7 +592,8 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
             <div class="adm-st"><small>হোল্ড / ব্লক</small><b id="admBlk">–</b></div>
             <div class="adm-st"><small>গড় ব্যবহার সময়</small><b id="admAvg">–</b></div>
           </div>
-          <div class="adm-card"><h3>💰 প্রতিদিনের লেনদেন (৳ টাকায়)</h3>
+          <div class="adm-card"><h3>🟢 এখন যারা অনলাইনে</h3><div id="admOnl"></div><p class="note">গত ৩ মিনিটে অ্যাপ খোলা ছিল এমন ইউজার। প্রতি ১ মিনিটে নিজে নতুন হয়।</p></div>
+          <div class="adm-card"><h3 style="display:flex;justify-content:space-between;align-items:center">💰 প্রতিদিনের লেনদেন <span id="txCurSw" style="display:flex;gap:4px"><button type="button" class="adm-btn" data-c="BDT">৳ টাকা</button><button type="button" class="adm-btn" data-c="USD">$ ডলার</button></span></h3>
             <div class="adm-grid"><div class="adm-st a"><small>আজ মোট</small><b id="txToday">–</b></div><div class="adm-st b"><small>গত ৭ দিন</small><b id="txWeek">–</b></div><div class="adm-st d"><small>এই মাস</small><b id="txMonth">–</b></div><div class="adm-st c"><small>আজ এন্ট্রি</small><b id="txN">–</b></div></div>
             <div class="adm-bars" id="txBars"></div><div class="adm-lbl" id="txBarL"></div>
             <div id="txCur" style="margin-top:10px;font-size:13px"></div>
@@ -2321,6 +2324,9 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
       var wk=Date.now()-7*86400000,tot=l.reduce(function(a,x){return a+(x.mins||0)},0);
       $('admCount').textContent=l.length;$('admWeek').textContent=l.filter(function(x){return x.t>wk}).length;
       $('admActive').textContent=l.filter(function(x){return x.seen>wk}).length;$('admMkt').textContent=l.filter(function(x){return x.mkt}).length;
+      var nowT=Date.now(),onl=l.filter(function(x){return x.seen&&nowT-x.seen<180000}),d0=new Date();d0.setHours(0,0,0,0);
+      $('admNow').textContent=onl.length;$('admToday').textContent=l.filter(function(x){return x.seen>=d0.getTime()}).length;
+      $('admOnl').innerHTML=onl.length?onl.slice(0,30).map(function(x){return '<div style="display:flex;justify-content:space-between;margin:5px 0;font-size:14px"><span>🟢 '+esc(x.name||'—')+'</span><small style="color:var(--muted)">'+esc(x.country||'')+' · '+esc(x.pid||'')+'</small></div>'}).join(''):'<p class="note">এই মুহূর্তে কেউ অনলাইনে নেই।</p>';
       $('admBlk').textContent=l.filter(function(x){return x.status!=='active'}).length;$('admAvg').textContent=l.length?admDur(tot/l.length):'—';
       var days=[],i;for(i=13;i>=0;i--){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d.getTime())}
       var cnt=days.map(function(d0){return l.filter(function(x){return x.t>=d0&&x.t<d0+86400000}).length}),mx=Math.max.apply(null,cnt.concat([1]));
@@ -2339,8 +2345,12 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
       if(j&&j.rates){Object.keys(RATE).forEach(function(k){if(j.rates[k])RATE[k]=1/j.rates[k]});rateLive=true}
     }).catch(function(){});
   }
-  function taka(n){return '৳ '+Math.round(n).toLocaleString('en-US')}
+  var TXC=(function(){try{return localStorage.getItem('bh-txc')||'BDT'}catch(e){return 'BDT'}})(),TXROWS=null;
+  function taka(n){if(TXC==='USD'){var u=n/(RATE.USD||122);return '$ '+(u>=100?Math.round(u):Math.round(u*100)/100).toLocaleString('en-US')}return '৳ '+Math.round(n).toLocaleString('en-US')}
+  function txMark(){[].forEach.call($('txCurSw').children,function(b){b.classList.toggle('pri',b.dataset.c===TXC)})}
+  $('txCurSw').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;TXC=b.dataset.c;try{localStorage.setItem('bh-txc',TXC)}catch(x){}txMark();loadTx()});
   function loadTx(){
+    txMark();
     Promise.all([FB.adminStats(),loadRates()]).then(function(a){
       var rows=a[0],z=function(n){return ('0'+n).slice(-2)},dk=function(d){return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
       var days=[],i;for(i=13;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(dk(d))}
@@ -2395,6 +2405,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   });
   function loadAdminStatsOnly(){$('admBlk').textContent=ADM.rows.filter(function(x){return x.status!=='active'}).length}
   $('admReload').addEventListener('click',loadAdmin);
+  setInterval(function(){if(curView==='Admin'&&ADM.tab==='dash'&&!document.hidden){try{loadAdmin()}catch(e){}}},60000);
   $('admCsv').addEventListener('click',function(){
     var h=['name','email','phone','country','gender','birth','id','status','joined','last_seen','sessions','minutes','offers_opt_in'];
     function c(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"'}
