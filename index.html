@@ -1682,7 +1682,13 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
       var t=c.currentTime+n[1];g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(kind==='soft'?0.05:0.12,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+n[2]);o.start(t);o.stop(t+n[2]+0.05)});
     setTimeout(function(){try{c.close()}catch(e){}},1200)}catch(e){}}
   try{if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.bhSound)bhTone(e.data.bhSound)})}catch(e){}
-  $('menuLang').addEventListener('click',function(){closeAll();var o=['bn','en','hi','ne','ur'];setLang(o[(o.indexOf(LANG())+1)%o.length])});
+  $('menuLang').addEventListener('click',function(){closeAll();
+    var langs=[['bn','বাংলা'],['en','English'],['hi','हिन्दी'],['ne','नेपाली'],['ur','اردو']];
+    var old=$('langDlg');if(old)old.remove();
+    var d=document.createElement('div');d.className='cfm';d.id='langDlg';
+    d.innerHTML='<div><h3>🌐 '+esc(T('language'))+'</h3>'+langs.map(function(l){return '<button type="button" data-lg="'+l[0]+'" style="display:block;width:100%;min-height:50px;margin:8px 0;border-radius:14px;border:1px solid var(--line);background:'+(l[0]===LANG()?'var(--exp,#1b5e3b)':'var(--card)')+';color:'+(l[0]===LANG()?'#fff':'var(--text)')+';font:inherit;font-weight:700;font-size:18px">'+(l[0]===LANG()?'✓ ':'')+l[1]+'</button>'}).join('')+'</div>';
+    d.addEventListener('click',function(e){var b=e.target.closest('[data-lg]');if(b){setLang(b.getAttribute('data-lg'));d.remove()}else if(e.target===d)d.remove()});
+    document.body.appendChild(d)});
   $('menuBtn').addEventListener('click',function(){$('admMenu').hidden=!isAdminUser();$('scrim').hidden=false;$('drawer').hidden=false});
   $('scrim').addEventListener('click',closeAll);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
