@@ -12,6 +12,10 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="BazarHisab">
 <meta name="claude:search" content="প্রবাসী বাংলাভাষীদের জন্য বাংলা ও ইংরেজি দুই ভাষার খরচের হিসাবের অ্যাপের নমুনা। হোম পেজে দেশের বিখ্যাত জায়গার ছবি, আলাদা ব্যক্তিগত হিসাব ও গ্রুপ হিসাব, আজকের খরচ যোগ করার বোতাম এবং জমা, খরচ ও বাকি টাকার সারাংশ আছে। বন্ধুদের গ্রুপে যোগ করে ভাগাভাগির হিসাব দেখা যায়। expense tracker, shared expenses, budget app নামেও পরিচিত।">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -154,7 +158,7 @@ textarea.adm-in{min-height:90px;resize:vertical}
 .item .m{min-width:0}.item .m b{display:block;font-weight:600}
 .item .m small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .item .a{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ordbtn{min-width:44px;min-height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.ordbtn{display:inline-flex;align-items:center;justify-content:center;color:var(--gold,#cfa94a);min-width:44px;min-height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:18px;font-weight:800;cursor:pointer}
 .delx{color:#e5484d!important;font-weight:700;border:1px solid rgba(229,72,77,.45)!important;background:rgba(229,72,77,.08)!important;white-space:nowrap}
 .lockx{font-size:16px;opacity:.55;padding:0 6px}
 .cfm{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:16px}
@@ -1596,8 +1600,9 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     var par=gs.parentNode;
     if(pf==='p'){par.insertBefore(ps,gs)}else{par.insertBefore(gs,ps)}
     var gb=gs.querySelector('.ordbtn'),pb=ps.querySelector('.ordbtn');
-    if(gb)gb.textContent=pf==='p'?'⬆':'⬇';
-    if(pb)pb.textContent=pf==='p'?'⬇':'⬆';
+    var UP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',DN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
+    if(gb)gb.innerHTML=pf==='p'?UP:DN;
+    if(pb)pb.innerHTML=pf==='p'?DN:UP;
   }
   document.addEventListener('click',function(e){var b=e.target.closest('.ordbtn');if(!b)return;var cur='g';try{cur=localStorage.getItem('bh-horder')||'g'}catch(x){}
     try{localStorage.setItem('bh-horder',cur==='g'?'p':'g')}catch(x){}homeOrder()});
@@ -2763,12 +2768,13 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   async function enterOnline(user){
     if(authBusy)return;authBusy=true;
     try{
+      var cloudP=FB.loadState(user.uid).catch(function(){return undefined});
       var prof=await FB.ensureProfile(user);
       if(prof&&prof.status&&prof.status!=='active'){showBlocked(prof.status,prof.statusNote);authBusy=false;return}
       KEY='probashi-hisab-v3-fb-'+user.uid;cloudUid=user.uid;
       var localSlides=null;try{var lr=localStorage.getItem(KEY);if(lr)localSlides=(JSON.parse(lr)||{}).mySlides||null}catch(e){}
       state=null;
-      var cloud=await FB.loadState(user.uid);
+      var cloud=await cloudP;if(cloud===undefined)cloud=await FB.loadState(user.uid);
       if(cloud){try{var cs=JSON.parse(cloud);if(cs&&cs.profile&&COUNTRIES[cs.profile.country])state=cs}catch(e){state=null}}
       if(state){
         if(!state.lang)state.lang='bn';if(!state.customItems)state.customItems=[];if(!state.pastGroups)state.pastGroups=[];if(!state.entries)state.entries=[];
