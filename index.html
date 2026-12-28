@@ -664,6 +664,42 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
       <section class="card"><h2 data-i="helpMailT"></h2><p class="note" data-i="helpMailN"></p><button type="button" class="primary" id="helpMail" data-i="helpMailB"></button><p class="note" style="margin-top:10px"><a href="terms.html" target="_blank" rel="noopener" data-i="lnkTerms"></a> · <a href="privacy.html" target="_blank" rel="noopener" data-i="lnkPriv"></a></p></section>
     </section>
 
+    <!-- পাঠানো টাকার হিসাব -->
+    <section id="vRemit" class="view" hidden>
+      <button type="button" class="back" data-go="home" data-i="back"></button>
+      <section class="card">
+        <h2 data-i="remitTitle"></h2>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="field"><label for="rmAmt" data-i="remitAmt"></label><input id="rmAmt" type="text" inputmode="decimal" autocomplete="off"></div>
+          <div class="field"><label for="rmTo" data-i="remitTo"></label><input id="rmTo" type="text" maxlength="60" data-ph="remitToPh" autocomplete="off"></div>
+          <div class="field"><label for="rmDate" data-i="remDate"></label><input id="rmDate" type="date"></div>
+          <div class="field"><label for="rmNote" data-i="remitNote"></label><input id="rmNote" type="text" maxlength="80" autocomplete="off"></div>
+          <button type="button" class="bigbtn" id="rmAdd" data-i="remitAdd"></button>
+          <p class="note" id="rmMsg" role="status"></p>
+        </div>
+      </section>
+      <section class="card"><div id="rmSum"></div></section>
+      <section class="card"><h2 data-i="remitList"></h2><div id="rmList"></div></section>
+    </section>
+
+    <!-- ব্যবসার হিসাব -->
+    <section id="vBiz" class="view" hidden>
+      <button type="button" class="back" data-go="home" data-i="back"></button>
+      <section class="card">
+        <h2 data-i="bizTitle"></h2>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="seg2" role="group"><button type="button" id="bzIn" aria-pressed="true" data-i="bizIn"></button><button type="button" id="bzOut" aria-pressed="false" data-i="bizOut"></button></div>
+          <div class="field"><label for="bzItem" data-i="bizItem"></label><input id="bzItem" type="text" maxlength="60" data-ph="bizItemPh" autocomplete="off"></div>
+          <div class="field"><label for="bzAmt" data-i="remitAmt"></label><input id="bzAmt" type="text" inputmode="decimal" autocomplete="off"></div>
+          <div class="field"><label for="bzDate" data-i="remDate"></label><input id="bzDate" type="date"></div>
+          <button type="button" class="bigbtn" id="bzAdd" data-i="bizAdd"></button>
+          <p class="note" id="bzMsg" role="status"></p>
+        </div>
+      </section>
+      <section class="card"><div id="bzSum"></div></section>
+      <section class="card"><h2 data-i="bizList"></h2><div id="bzList"></div></section>
+    </section>
+
     <!-- রিমাইন্ডার -->
     <section id="vRemind" class="view" hidden>
       <button type="button" class="back" data-go="home" data-i="back"></button>
@@ -761,6 +797,8 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
     <button class="mi" type="button" data-go="pPage"><span data-i="pViewM"></span></button>
     <button class="mi" type="button" data-hist="personal"><span data-i="pHistM"></span></button>
   </div>
+  <button class="mi" type="button" data-go="remit"><span data-i="remitMenu"></span><small data-i="remitMenuNote"></small></button>
+  <button class="mi" type="button" data-go="biz"><span data-i="bizMenu"></span><small data-i="bizMenuNote"></small></button>
   <button class="mi" type="button" data-go="remind"><span data-i="remMenu"></span><small data-i="remMenuNote"></small></button>
   <button class="mi" type="button" id="menuLang"><span data-i="langSet"></span><small data-i="langSwitch"></small></button>
   <button class="mi" type="button" data-go="profile"><span data-i="profileT"></span></button>
@@ -849,10 +887,11 @@ if(window.BH.online){
       async signUp(email,pass,prof){
         const cr=await Au.createUserWithEmailAndPassword(auth,email,pass);
         try{await Au.updateProfile(cr.user,{displayName:prof.name})}catch(e){}
-        try{await Fs.setDoc(Fs.doc(db,'users',cr.user.uid),{name:prof.name,email:email,phone:prof.phone||'',birth:prof.birth||'',gender:prof.gender||'',country:prof.country||'MY',mkt:!!prof.mkt,sessions:0,mins:0,createdAt:Fs.serverTimestamp()})}catch(e){}
+        try{await Fs.setDoc(Fs.doc(db,'users',cr.user.uid),{name:prof.name,email:email,phone:prof.phone||'',birth:prof.birth||'',gender:prof.gender||'',country:prof.country||'MY',mkt:!!prof.mkt,mktAsked:true,sessions:0,mins:0,createdAt:Fs.serverTimestamp()})}catch(e){}
         try{await Au.sendEmailVerification(cr.user)}catch(e){}
         return cr.user;
       },
+      setMkt:(uid,v)=>Fs.updateDoc(Fs.doc(db,'users',uid),{mkt:!!v,mktAsked:true}),
       async signIn(email,pass){return (await Au.signInWithEmailAndPassword(auth,email,pass)).user},
       async google(){
         const pr=new Au.GoogleAuthProvider();
@@ -994,7 +1033,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       addFriend:'বন্ধুকে গ্রুপে যোগ করুন',fId:'বন্ধুর আইডি',fName:'বন্ধুর নাম',phId:'যেমন SH-4821',phName:'যেমন রহিম',sendReq:'অনুরোধ পাঠান',
       reqNote:'নমুনায় অনুরোধ সাথে সাথে গৃহীত ধরা হয়। আসল সংস্করণে অন্যজন "রাজি" চাপলে তবেই যুক্ত হবেন।',
       membersMax:'গ্রুপের সদস্য (সর্বোচ্চ ১০ জন)',idLabel:'আইডি',remove:'সরান',
-      histTitle:'{0} মাসের হিস্ট্রি',personal:'ব্যক্তিগত',group:'যৌথ',leftOver:'বাকি ছিল',list:'তালিকা',noLast:'গত মাসে কিছু লেখা নেই।',pdfBtn:'স্টেটমেন্ট PDF ডাউনলোড',pushT:'ফোনে নোটিফিকেশন (অ্যাপ বন্ধ থাকলেও)',pushDesc:'রিমাইন্ডারের সময় অ্যাপ বন্ধ থাকলেও ফোনে বার্তা আসবে। নিচের বাটন চেপে অনুমতি দিন।',pushOn:'🔔 নোটিফিকেশন চালু করুন',pushTest:'পরীক্ষা বার্তা পাঠান',pushWorking:'চালু করা হচ্ছে...',pushDone:'চালু হয়েছে ✅ এখন অ্যাপ বন্ধ থাকলেও রিমাইন্ডার আসবে।',pushOnOk:'চালু আছে ✅ অ্যাপ বন্ধ থাকলেও রিমাইন্ডার আসবে।',pushTestSent:'পরীক্ষা বার্তা পাঠানো হয়েছে। ১ মিনিটের মধ্যে ফোনে আসবে।',pushErr:'চালু করা গেল না। আবার চেষ্টা করুন।',pushDenied:'নোটিফিকেশনের অনুমতি বন্ধ আছে। ফোনের সেটিংস → নোটিফিকেশন → BazarHisab থেকে চালু করুন।',pushUnsup:'এই ব্রাউজারে ফোনে নোটিফিকেশন চলবে না। iPhone-এ Safari, Android-এ Chrome ব্যবহার করুন।',pushInstall:'iPhone-এ নোটিফিকেশনের জন্য আগে অ্যাপটা হোম স্ক্রিনে যোগ করতে হবে: Safari-তে Share (⬆️) → Add to Home Screen চাপুন, তারপর হোম স্ক্রিনের BazarHisab আইকন থেকে খুলে এখানে আসুন।',rngFrom:'শুরুর তারিখ',rngTo:'শেষ তারিখ',rpLast:'গত মাস',rpThis:'এই মাস',rp3:'গত ৩ মাস',rpYear:'এই বছর',histRange:'{0} – {1} এর হিসাব',noPeriod:'এই সময়ে কিছু লেখা নেই।',pdfType:'ধরন',pdfBtnG:'এ পর্যন্ত স্টেটমেন্ট PDF',remMenu:'কেনাকাটার রিমাইন্ডার',remMenuNote:'সময়মতো মনে করিয়ে দেবে',remTitle:'কেনাকাটার রিমাইন্ডার',remNew:'নতুন রিমাইন্ডার',remWhat:'কী কিনতে হবে',remWhatPh:'যেমন: ১ কেজি চাল',remDate:'তারিখ',remTime:'সময়',remRepeat:'না দেখা পর্যন্ত বারবার মনে করাবে',remEvery:'{0} মিনিট পর পর',remSet:'রিমাইন্ডার সেট করুন',remNeedText:'কী কিনতে হবে লিখুন।',remNeedTime:'ভবিষ্যতের একটি সময় দিন।',remSaved:'সেট হয়েছে: {0}',remList:'আপনার রিমাইন্ডার',remNone:'কোনো রিমাইন্ডার নেই।',remWaiting:'অপেক্ষায়',remRinging:'বাজছে',remDoneT:'শেষ',remAt:'{0} · {1}',remStop:'বন্ধ করুন (দেখেছি)',remAlarmT:'কেনাকাটার কথা মনে করুন!',remAgain:'আবার মনে করাবে {0} মিনিট পরে',remTest:'সাউন্ড পরীক্ষা করুন',remNotifOn:'নোটিফিকেশন চালু করুন',remNotifState:'নোটিফিকেশন: {0}',remGranted:'চালু',remDenied:'বন্ধ (ব্রাউজারের সেটিংয়ে চালু করুন)',remDefault:'এখনো চালু করা হয়নি',remNotSupported:'এই ব্রাউজারে নেই',remNote:'নমুনায় অ্যাপ/পেজ খোলা থাকলে তবেই বাজবে। ফোন বন্ধ বা অ্যাপ বন্ধ থাকলেও বাজাতে আসল অ্যাপ লাগবে।',remDelete:'মুছুন',remShare:'গ্রুপের সবার কাছে একই মেসেজ পাঠান',remForWho:'কার জন্য?',remMine:'শুধু আমার জন্য (ব্যক্তিগত)',remGroupBtn:'গ্রুপের সবার জন্য',remMineNote:'শুধু আপনার ফোনে বাজবে।',remGroupNote:'গ্রুপের সবার কাছে একই মেসেজ যাবে: {0}',remGroupNone:'গ্রুপ না থাকলে এটি বেছে নেওয়া যাবে না। আগে "ব্যক্তি যোগ করুন" থেকে গ্রুপ খুলুন।',remTagP:'ব্যক্তিগত',remTagG:'গ্রুপ',remShareTo:'যাবে: {0}',remSharedWith:'গ্রুপসহ: {0}',remSharedNote:'সবার কাছে একই মেসেজ গেছে। প্রত্যেকে নিজের ফোনে বন্ধ করতে পারবেন।',remMemRing:'{0}-এর ফোনে বাজছে',remMemStop:'{0} বন্ধ করেছেন',remMemSim:'নমুনা: {0} বন্ধ করলেন',remNoGroup:'গ্রুপ থাকলে এখানে সবার কাছে পাঠানোর অপশন আসবে।',remTimes:'{0} বার মনে করানো হয়েছে',pdfMaking:'PDF তৈরি হচ্ছে…',pdfDone:'PDF তৈরি হয়েছে।',pdfFail:'PDF তৈরি করা যায়নি।',pdfTitle:'স্টেটমেন্ট',pdfName:'নাম',pdfId:'আইডি',pdfPeriod:'সময়',pdfGen:'তৈরির তারিখ',pdfDate:'তারিখ',pdfDesc:'বিবরণ',pdfAmt:'টাকা',pdfNoRows:'এই সময়ে কিছু লেখা নেই।',pdfPage:'পৃষ্ঠা {0}/{1}',pdfSettle:'কে কত পাবেন/দেবেন',pdfMembers:'সদস্য',
+      histTitle:'{0} মাসের হিস্ট্রি',personal:'ব্যক্তিগত',group:'যৌথ',leftOver:'বাকি ছিল',list:'তালিকা',noLast:'গত মাসে কিছু লেখা নেই।',pdfBtn:'স্টেটমেন্ট PDF ডাউনলোড',pushT:'ফোনে নোটিফিকেশন (অ্যাপ বন্ধ থাকলেও)',pushDesc:'রিমাইন্ডারের সময় অ্যাপ বন্ধ থাকলেও ফোনে বার্তা আসবে। নিচের বাটন চেপে অনুমতি দিন।',pushOn:'🔔 নোটিফিকেশন চালু করুন',pushTest:'পরীক্ষা বার্তা পাঠান',pushWorking:'চালু করা হচ্ছে...',pushDone:'চালু হয়েছে ✅ এখন অ্যাপ বন্ধ থাকলেও রিমাইন্ডার আসবে।',pushOnOk:'চালু আছে ✅ অ্যাপ বন্ধ থাকলেও রিমাইন্ডার আসবে।',pushTestSent:'পরীক্ষা বার্তা পাঠানো হয়েছে। ১ মিনিটের মধ্যে ফোনে আসবে।',pushErr:'চালু করা গেল না। আবার চেষ্টা করুন।',pushDenied:'নোটিফিকেশনের অনুমতি বন্ধ আছে। ফোনের সেটিংস → নোটিফিকেশন → BazarHisab থেকে চালু করুন।',pushUnsup:'এই ব্রাউজারে ফোনে নোটিফিকেশন চলবে না। iPhone-এ Safari, Android-এ Chrome ব্যবহার করুন।',pushInstall:'iPhone-এ নোটিফিকেশনের জন্য আগে অ্যাপটা হোম স্ক্রিনে যোগ করতে হবে: Safari-তে Share (⬆️) → Add to Home Screen চাপুন, তারপর হোম স্ক্রিনের BazarHisab আইকন থেকে খুলে এখানে আসুন।',rngFrom:'শুরুর তারিখ',rngTo:'শেষ তারিখ',rpLast:'গত মাস',rpThis:'এই মাস',rp3:'গত ৩ মাস',rpYear:'এই বছর',histRange:'{0} – {1} এর হিসাব',noPeriod:'এই সময়ে কিছু লেখা নেই।',pdfType:'ধরন',pdfBtnG:'এ পর্যন্ত স্টেটমেন্ট PDF',remitMenu:'পাঠানো টাকার হিসাব',remitMenuNote:'কাকে কত পাঠালেন',remitTitle:'টাকা পাঠানোর হিসাব',remitAmt:'টাকার পরিমাণ',remitTo:'কাকে পাঠালেন',remitToPh:'যেমন: আম্মা',remitNote:'নোট (ঐচ্ছিক)',remitAdd:'যোগ করুন',remitList:'পাঠানোর তালিকা',remitMonth:'এ মাসে পাঠানো',remitAll:'মোট পাঠানো',remitNeed:'টাকার পরিমাণ লিখুন।',remitDone:'যোগ হয়েছে।',remitDel:'মুছুন',remitEmpty:'এখনো কিছু লেখা নেই।',bizMenu:'ব্যবসার হিসাব',bizMenuNote:'প্রবাসে আপনার ব্যবসার আয়-খরচ',bizTitle:'ব্যবসার হিসাব',bizIn:'আয় / বিক্রি',bizOut:'খরচ',bizItem:'বিবরণ',bizItemPh:'যেমন: আজকের বিক্রি',bizAdd:'যোগ করুন',bizList:'ব্যবসার তালিকা',bizMonthIn:'এ মাসের আয়',bizMonthOut:'এ মাসের খরচ',bizProfit:'এ মাসের লাভ / ক্ষতি',bizNeed:'বিবরণ আর টাকার পরিমাণ লিখুন।',remMenu:'কেনাকাটার রিমাইন্ডার',remMenuNote:'সময়মতো মনে করিয়ে দেবে',remTitle:'কেনাকাটার রিমাইন্ডার',remNew:'নতুন রিমাইন্ডার',remWhat:'কী কিনতে হবে',remWhatPh:'যেমন: ১ কেজি চাল',remDate:'তারিখ',remTime:'সময়',remRepeat:'না দেখা পর্যন্ত বারবার মনে করাবে',remEvery:'{0} মিনিট পর পর',remSet:'রিমাইন্ডার সেট করুন',remNeedText:'কী কিনতে হবে লিখুন।',remNeedTime:'ভবিষ্যতের একটি সময় দিন।',remSaved:'সেট হয়েছে: {0}',remList:'আপনার রিমাইন্ডার',remNone:'কোনো রিমাইন্ডার নেই।',remWaiting:'অপেক্ষায়',remRinging:'বাজছে',remDoneT:'শেষ',remAt:'{0} · {1}',remStop:'বন্ধ করুন (দেখেছি)',remAlarmT:'কেনাকাটার কথা মনে করুন!',remAgain:'আবার মনে করাবে {0} মিনিট পরে',remTest:'সাউন্ড পরীক্ষা করুন',remNotifOn:'নোটিফিকেশন চালু করুন',remNotifState:'নোটিফিকেশন: {0}',remGranted:'চালু',remDenied:'বন্ধ (ব্রাউজারের সেটিংয়ে চালু করুন)',remDefault:'এখনো চালু করা হয়নি',remNotSupported:'এই ব্রাউজারে নেই',remNote:'নমুনায় অ্যাপ/পেজ খোলা থাকলে তবেই বাজবে। ফোন বন্ধ বা অ্যাপ বন্ধ থাকলেও বাজাতে আসল অ্যাপ লাগবে।',remDelete:'মুছুন',remShare:'গ্রুপের সবার কাছে একই মেসেজ পাঠান',remForWho:'কার জন্য?',remMine:'শুধু আমার জন্য (ব্যক্তিগত)',remGroupBtn:'গ্রুপের সবার জন্য',remMineNote:'শুধু আপনার ফোনে বাজবে।',remGroupNote:'গ্রুপের সবার কাছে একই মেসেজ যাবে: {0}',remGroupNone:'গ্রুপ না থাকলে এটি বেছে নেওয়া যাবে না। আগে "ব্যক্তি যোগ করুন" থেকে গ্রুপ খুলুন।',remTagP:'ব্যক্তিগত',remTagG:'গ্রুপ',remShareTo:'যাবে: {0}',remSharedWith:'গ্রুপসহ: {0}',remSharedNote:'সবার কাছে একই মেসেজ গেছে। প্রত্যেকে নিজের ফোনে বন্ধ করতে পারবেন।',remMemRing:'{0}-এর ফোনে বাজছে',remMemStop:'{0} বন্ধ করেছেন',remMemSim:'নমুনা: {0} বন্ধ করলেন',remNoGroup:'গ্রুপ থাকলে এখানে সবার কাছে পাঠানোর অপশন আসবে।',remTimes:'{0} বার মনে করানো হয়েছে',pdfMaking:'PDF তৈরি হচ্ছে…',pdfDone:'PDF তৈরি হয়েছে।',pdfFail:'PDF তৈরি করা যায়নি।',pdfTitle:'স্টেটমেন্ট',pdfName:'নাম',pdfId:'আইডি',pdfPeriod:'সময়',pdfGen:'তৈরির তারিখ',pdfDate:'তারিখ',pdfDesc:'বিবরণ',pdfAmt:'টাকা',pdfNoRows:'এই সময়ে কিছু লেখা নেই।',pdfPage:'পৃষ্ঠা {0}/{1}',pdfSettle:'কে কত পাবেন/দেবেন',pdfMembers:'সদস্য',
       yourName:'আপনার নাম',whichCountry:'আপনি কোন দেশে আছেন',countryNote:'দেশ বদলালে মুদ্রা আর হোম পেজের ছবি বদলে যাবে।',
       save:'সংরক্ষণ করুন',resetAll:'সব তথ্য মুছুন',sureReset:'নিশ্চিত করুন, সব মুছে যাবে',localNote:'তথ্য এখন শুধু এই ব্রাউজারে থাকছে।',
       sheetP:'আজকের খরচ যোগ করুন',sheetG:'যৌথ খরচ যোগ করুন',slT:'হোম পেজের ছবি',slNote:'আপনি চাইলে নিজের ছবি যোগ করতে পারেন (যেমন আপনার শহর, গ্রামের বাড়ি বা প্রিয় জায়গা)। নমুনা ছবিগুলো লুকাতেও পারেন।',slCapL:'ছবির নাম (ঐচ্ছিক)',slCapPh:'যেমন: আমার গ্রামের বাড়ি',slAdd:'+ নিজের ছবি যোগ করুন',slMine:'আপনার ছবি',slSample:'নমুনা ছবি',slHide:'লুকান',slShow:'দেখান',slDel:'মুছুন',slAdded:'ছবি যোগ হয়েছে।',slFail:'ছবিটি যোগ করা যায়নি।',slMax:'সর্বোচ্চ ১০টি নিজের ছবি রাখা যাবে।',slHiddenT:'লুকানো',slNoCap:'(নাম নেই)',ledTitle:'কে কতবার বাজার করেছেন',ledCount:'এই মাসে {0} বার বাজার · নিজের টাকায় মোট {1}',ledNoTrip:'এখনো বাজার করেননি।',ledDepLine:'জমা দিয়েছেন',gDepAdd:'+ গ্রুপে টাকা জমা করুন',gDepTotal:'গ্রুপে মোট জমা',gPoolLeft:'জমা থেকে বাকি',gDepWho:'কে কত টাকা জমা দিয়েছেন',depBy:'কে জমা দিয়েছে',sheetGD:'গ্রুপে টাকা জমা',sheetD:'জমা টাকা যোগ করুন',
@@ -1040,7 +1079,7 @@ auMkt:'নতুন ফিচার ও অফারের খবর ইমে�
       addFriend:'Add a friend to your group',fId:"Friend's ID",fName:"Friend's name",phId:'e.g. SH-4821',phName:'e.g. Rahim',sendReq:'Send request',
       reqNote:'In this sample the request is accepted right away. In the real version your friend has to tap "Accept" to join.',
       membersMax:'Group members (up to 10)',idLabel:'ID',remove:'Remove',
-      histTitle:'{0} history',personal:'Personal',group:'Group',leftOver:'Left over',list:'List',noLast:'Nothing was added last month.',pdfBtn:'Download statement PDF',pushT:'Phone notifications (even when the app is closed)',pushDesc:'Get reminders on your phone even when the app is closed. Tap the button below and allow notifications.',pushOn:'🔔 Turn on notifications',pushTest:'Send a test message',pushWorking:'Turning on...',pushDone:'Turned on ✅ Reminders will now arrive even when the app is closed.',pushOnOk:'On ✅ Reminders will arrive even when the app is closed.',pushTestSent:'Test message sent. It should arrive within a minute.',pushErr:'Could not turn on. Please try again.',pushDenied:'Notifications are blocked. Turn them on in Settings → Notifications → BazarHisab.',pushUnsup:'Phone notifications do not work in this browser. Use Safari on iPhone or Chrome on Android.',pushInstall:'On iPhone, first add the app to your Home Screen: in Safari tap Share (⬆️) → Add to Home Screen, then open BazarHisab from the Home Screen icon and come back here.',rngFrom:'From',rngTo:'To',rpLast:'Last month',rpThis:'This month',rp3:'Last 3 months',rpYear:'This year',histRange:'Records: {0} – {1}',noPeriod:'Nothing was added in this period.',pdfType:'Type',pdfBtnG:'Statement PDF so far',remMenu:'Shopping reminders',remMenuNote:'Reminds you on time',remTitle:'Shopping reminders',remNew:'New reminder',remWhat:'What to buy',remWhatPh:'e.g. 1 kg rice',remDate:'Date',remTime:'Time',remRepeat:'Keeps reminding until you see it',remEvery:'Every {0} minutes',remSet:'Set reminder',remNeedText:'Write what to buy.',remNeedTime:'Pick a time in the future.',remSaved:'Set for {0}',remList:'Your reminders',remNone:'No reminders yet.',remWaiting:'Waiting',remRinging:'Ringing',remDoneT:'Done',remAt:'{0} · {1}',remStop:'Stop (I saw it)',remAlarmT:'Time to buy!',remAgain:'Will remind again in {0} min',remTest:'Test sound',remNotifOn:'Turn on notifications',remNotifState:'Notifications: {0}',remGranted:'on',remDenied:'off (enable in browser settings)',remDefault:'not turned on yet',remNotSupported:'not available in this browser',remNote:'In this sample it rings only while the page/app is open. Ringing with the phone or app closed needs the real app.',remDelete:'Delete',remShare:'Send the same reminder to everyone in the group',remForWho:'For whom?',remMine:'Only me (personal)',remGroupBtn:'Everyone in the group',remMineNote:'Rings only on your phone.',remGroupNote:'The same message goes to everyone: {0}',remGroupNone:'You need a group first. Create one from Add person.',remTagP:'Personal',remTagG:'Group',remShareTo:'Goes to: {0}',remSharedWith:'With group: {0}',remSharedNote:'Everyone got the same message. Each person can stop it on their own phone.',remMemRing:'Ringing on {0}\'s phone',remMemStop:'{0} stopped it',remMemSim:'Sample: {0} stops it',remNoGroup:'When you have a group, an option to send to everyone shows here.',remTimes:'Reminded {0} times',pdfMaking:'Making PDF…',pdfDone:'PDF is ready.',pdfFail:'Could not make the PDF.',pdfTitle:'Statement',pdfName:'Name',pdfId:'ID',pdfPeriod:'Period',pdfGen:'Downloaded on',pdfDate:'Date',pdfDesc:'Details',pdfAmt:'Amount',pdfNoRows:'Nothing was added in this period.',pdfPage:'Page {0} of {1}',pdfSettle:'Who gets / pays',pdfMembers:'Members',
+      histTitle:'{0} history',personal:'Personal',group:'Group',leftOver:'Left over',list:'List',noLast:'Nothing was added last month.',pdfBtn:'Download statement PDF',pushT:'Phone notifications (even when the app is closed)',pushDesc:'Get reminders on your phone even when the app is closed. Tap the button below and allow notifications.',pushOn:'🔔 Turn on notifications',pushTest:'Send a test message',pushWorking:'Turning on...',pushDone:'Turned on ✅ Reminders will now arrive even when the app is closed.',pushOnOk:'On ✅ Reminders will arrive even when the app is closed.',pushTestSent:'Test message sent. It should arrive within a minute.',pushErr:'Could not turn on. Please try again.',pushDenied:'Notifications are blocked. Turn them on in Settings → Notifications → BazarHisab.',pushUnsup:'Phone notifications do not work in this browser. Use Safari on iPhone or Chrome on Android.',pushInstall:'On iPhone, first add the app to your Home Screen: in Safari tap Share (⬆️) → Add to Home Screen, then open BazarHisab from the Home Screen icon and come back here.',rngFrom:'From',rngTo:'To',rpLast:'Last month',rpThis:'This month',rp3:'Last 3 months',rpYear:'This year',histRange:'Records: {0} – {1}',noPeriod:'Nothing was added in this period.',pdfType:'Type',pdfBtnG:'Statement PDF so far',remitMenu:'Money sent',remitMenuNote:'Who you sent how much',remitTitle:'Money sent record',remitAmt:'Amount',remitTo:'Sent to',remitToPh:'e.g. Mother',remitNote:'Note (optional)',remitAdd:'Add',remitList:'Sent list',remitMonth:'Sent this month',remitAll:'Total sent',remitNeed:'Enter the amount.',remitDone:'Added.',remitDel:'Delete',remitEmpty:'Nothing added yet.',bizMenu:'Business accounts',bizMenuNote:'Income and costs of your business abroad',bizTitle:'Business accounts',bizIn:'Income / sales',bizOut:'Expense',bizItem:'Details',bizItemPh:'e.g. Today\'s sales',bizAdd:'Add',bizList:'Business list',bizMonthIn:'Income this month',bizMonthOut:'Expense this month',bizProfit:'Profit / loss this month',bizNeed:'Enter details and amount.',remMenu:'Shopping reminders',remMenuNote:'Reminds you on time',remTitle:'Shopping reminders',remNew:'New reminder',remWhat:'What to buy',remWhatPh:'e.g. 1 kg rice',remDate:'Date',remTime:'Time',remRepeat:'Keeps reminding until you see it',remEvery:'Every {0} minutes',remSet:'Set reminder',remNeedText:'Write what to buy.',remNeedTime:'Pick a time in the future.',remSaved:'Set for {0}',remList:'Your reminders',remNone:'No reminders yet.',remWaiting:'Waiting',remRinging:'Ringing',remDoneT:'Done',remAt:'{0} · {1}',remStop:'Stop (I saw it)',remAlarmT:'Time to buy!',remAgain:'Will remind again in {0} min',remTest:'Test sound',remNotifOn:'Turn on notifications',remNotifState:'Notifications: {0}',remGranted:'on',remDenied:'off (enable in browser settings)',remDefault:'not turned on yet',remNotSupported:'not available in this browser',remNote:'In this sample it rings only while the page/app is open. Ringing with the phone or app closed needs the real app.',remDelete:'Delete',remShare:'Send the same reminder to everyone in the group',remForWho:'For whom?',remMine:'Only me (personal)',remGroupBtn:'Everyone in the group',remMineNote:'Rings only on your phone.',remGroupNote:'The same message goes to everyone: {0}',remGroupNone:'You need a group first. Create one from Add person.',remTagP:'Personal',remTagG:'Group',remShareTo:'Goes to: {0}',remSharedWith:'With group: {0}',remSharedNote:'Everyone got the same message. Each person can stop it on their own phone.',remMemRing:'Ringing on {0}\'s phone',remMemStop:'{0} stopped it',remMemSim:'Sample: {0} stops it',remNoGroup:'When you have a group, an option to send to everyone shows here.',remTimes:'Reminded {0} times',pdfMaking:'Making PDF…',pdfDone:'PDF is ready.',pdfFail:'Could not make the PDF.',pdfTitle:'Statement',pdfName:'Name',pdfId:'ID',pdfPeriod:'Period',pdfGen:'Downloaded on',pdfDate:'Date',pdfDesc:'Details',pdfAmt:'Amount',pdfNoRows:'Nothing was added in this period.',pdfPage:'Page {0} of {1}',pdfSettle:'Who gets / pays',pdfMembers:'Members',
       yourName:'Your name',whichCountry:'Which country are you in',countryNote:'Changing the country changes the currency and the home pictures.',
       save:'Save',resetAll:'Clear all data',sureReset:'Tap again to clear everything',localNote:'Your data is stored only in this browser for now.',
       sheetP:"Add today's expense",sheetG:'Add group expense',slT:'Home page pictures',slNote:'You can add your own pictures (your city, village home or a favourite place). You can also hide the sample pictures.',slCapL:'Picture name (optional)',slCapPh:'e.g. My village home',slAdd:'+ Add my picture',slMine:'Your pictures',slSample:'Sample pictures',slHide:'Hide',slShow:'Show',slDel:'Delete',slAdded:'Picture added.',slFail:'Could not add the picture.',slMax:'You can keep up to 10 pictures of your own.',slHiddenT:'Hidden',slNoCap:'(no name)',ledTitle:'Who went shopping how many times',ledCount:'{0} shopping trips this month · {1} from own pocket',ledNoTrip:'No shopping yet.',ledDepLine:'Deposited',gDepAdd:'+ Add money to the group',gDepTotal:'Total deposited',gPoolLeft:'Left from deposits',gDepWho:'Who deposited how much',depBy:'Deposited by',sheetGD:'Deposit to group',sheetD:'Add saved money',
@@ -1467,6 +1506,8 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     if(curView==='Person')renderPerson();
     if(curView==='History')renderHistory();
     if(curView==='Remind')renderRemind();
+    if(curView==='Remit')renderRemit();
+    if(curView==='Biz')renderBiz();
     renderNbar();
     renderInvites();
     if(curView==='Help')renderHelp();
@@ -1477,7 +1518,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   }
   function show(v){
     curView=v;
-    ['Auth','Home','PPage','GPage','Person','History','Profile','Remind','Help','Admin','Notif'].forEach(function(n){$('v'+n).hidden=(n!==v)});
+    ['Auth','Home','PPage','GPage','Person','History','Profile','Remind','Remit','Biz','Help','Admin','Notif'].forEach(function(n){$('v'+n).hidden=(n!==v)});
     document.querySelector('header.top').style.display=(v==='Auth')?'none':'';
     closeAll();window.scrollTo(0,0);renderAll();setupReveal(v);
   }
@@ -1499,9 +1540,56 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     });
   }
   function closeAll(){$('scrim').hidden=true;$('drawer').hidden=true;$('sheet').hidden=true}
-  var MAP={home:'Home',auth:'Auth',pPage:'PPage',gPage:'GPage',person:'Person',history:'History',profile:'Profile',remind:'Remind',help:'Help',admin:'Admin',notif:'Notif'};
+  var MAP={home:'Home',auth:'Auth',pPage:'PPage',gPage:'GPage',person:'Person',history:'History',profile:'Profile',remind:'Remind',remit:'Remit',biz:'Biz',help:'Help',admin:'Admin',notif:'Notif'};
   document.addEventListener('click',function(e){var t=e.target.closest('[data-tg]');if(t){var x=$(t.dataset.tg),o=x.hidden;x.hidden=!o;t.setAttribute('aria-expanded',o?'true':'false');return}var h=e.target.closest('[data-hist]');if(h){histScope=h.dataset.hist;hFrom=null;hTo=null;show('History')}});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b&&MAP[b.dataset.go])show(MAP[b.dataset.go])});
+
+
+  /* ===== পাঠানো টাকা ও ব্যবসার হিসাব ===== */
+  function remitsArr(){if(!state)return [];if(!state.remits)state.remits=[];return state.remits}
+  function bizArr(){if(!state)return [];if(!state.biz)state.biz=[];return state.biz}
+  var bizType='in';
+  function ledgerRow(x,line,sub,amt,cls,kind){
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line,#e5e5e5)"><div style="min-width:0"><b>'+esc(line)+'</b><br><small>'+esc(sub)+'</small></div><div style="text-align:right;white-space:nowrap"><b'+(cls?' style="color:'+cls+'"':'')+'>'+amt+'</b><br><button type="button" class="linkbtn" data-ldel="'+kind+':'+x.id+'">'+esc(T('remitDel'))+'</button></div></div>';
+  }
+  function renderRemit(){
+    if(!$('rmDate').value)$('rmDate').value=todayStr();
+    var a=remitsArr().slice().sort(function(p,q){return (q.date||'').localeCompare(p.date||'')||q.at-p.at});
+    var mon=mk(new Date()),m=0,all=0;
+    a.forEach(function(x){all+=x.amt;if((x.date||'').slice(0,7)===mon)m+=x.amt});
+    $('rmSum').innerHTML='<div style="display:flex;justify-content:space-between;gap:10px"><div><small>'+esc(T('remitMonth'))+'</small><br><b style="font-size:20px">'+money(m)+'</b></div><div style="text-align:right"><small>'+esc(T('remitAll'))+'</small><br><b style="font-size:20px">'+money(all)+'</b></div></div>';
+    $('rmList').innerHTML=a.length?a.map(function(x){return ledgerRow(x,x.to||'—',x.date+(x.note?' · '+x.note:''),money(x.amt),'','r')}).join(''):'<p class="empty">'+esc(T('remitEmpty'))+'</p>';
+  }
+  function renderBiz(){
+    if(!$('bzDate').value)$('bzDate').value=todayStr();
+    $('bzIn').setAttribute('aria-pressed',bizType==='in');$('bzOut').setAttribute('aria-pressed',bizType==='out');
+    var a=bizArr().slice().sort(function(p,q){return (q.date||'').localeCompare(p.date||'')||q.at-p.at});
+    var mon=mk(new Date()),inn=0,out=0;
+    a.forEach(function(x){if((x.date||'').slice(0,7)===mon){if(x.type==='in')inn+=x.amt;else out+=x.amt}});
+    var pr=inn-out;
+    $('bzSum').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><small>'+esc(T('bizMonthIn'))+'</small><br><b style="font-size:18px;color:#1b7a3a">'+money(inn)+'</b></div><div style="text-align:right"><small>'+esc(T('bizMonthOut'))+'</small><br><b style="font-size:18px;color:#b3261e">'+money(out)+'</b></div></div><div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#e5e5e5)"><small>'+esc(T('bizProfit'))+'</small><br><b style="font-size:22px;color:'+(pr>=0?'#1b7a3a':'#b3261e')+'">'+money(pr)+'</b></div>';
+    $('bzList').innerHTML=a.length?a.map(function(x){var inx=x.type==='in';return ledgerRow(x,x.item,x.date,(inx?'+ ':'− ')+money(x.amt),inx?'#1b7a3a':'#b3261e','b')}).join(''):'<p class="empty">'+esc(T('remitEmpty'))+'</p>';
+  }
+  function ledId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+  $('rmAdd').addEventListener('click',function(){
+    var amt=parseNum($('rmAmt').value);
+    if(!(amt>0)){$('rmMsg').textContent=T('remitNeed');return}
+    remitsArr().push({id:ledId(),at:Date.now(),date:$('rmDate').value||todayStr(),amt:amt,to:$('rmTo').value.trim(),note:$('rmNote').value.trim()});
+    $('rmAmt').value='';$('rmTo').value='';$('rmNote').value='';$('rmMsg').textContent=T('remitDone');save();renderRemit();
+  });
+  $('bzAdd').addEventListener('click',function(){
+    var amt=parseNum($('bzAmt').value),item=$('bzItem').value.trim();
+    if(!(amt>0)||!item){$('bzMsg').textContent=T('bizNeed');return}
+    bizArr().push({id:ledId(),at:Date.now(),date:$('bzDate').value||todayStr(),amt:amt,item:item,type:bizType});
+    $('bzAmt').value='';$('bzItem').value='';$('bzMsg').textContent=T('remitDone');save();renderBiz();
+  });
+  $('bzIn').addEventListener('click',function(){bizType='in';renderBiz()});
+  $('bzOut').addEventListener('click',function(){bizType='out';renderBiz()});
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-ldel]');if(!b)return;
+    var p=b.dataset.ldel.split(':'),arr=p[0]==='r'?remitsArr():bizArr(),i=arr.findIndex(function(x){return x.id===p[1]});
+    if(i>-1){arr.splice(i,1);save();if(p[0]==='r')renderRemit();else renderBiz()}
+  });
 
 
   /* ===== কেনাকাটার রিমাইন্ডার ===== */
@@ -2765,12 +2853,30 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
       el.innerHTML=h;el.hidden=false;
     });
   }
+  function askMkt(user,prof){
+    try{
+      if(!prof||prof.mkt===true||prof.mktAsked===true||document.getElementById('mktAsk'))return;
+      var d=document.createElement('div');d.id='mktAsk';
+      d.setAttribute('style','position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px');
+      d.innerHTML='<div role="dialog" aria-modal="true" style="background:#fff;color:#1a1a1a;max-width:340px;width:100%;border-radius:18px;padding:24px 20px;text-align:center;font-family:inherit;box-shadow:0 10px 40px rgba(0,0,0,.35)">'
+       +'<div style="width:56px;height:56px;border-radius:50%;background:#104526;color:#fff;font-size:30px;line-height:56px;margin:0 auto 12px">✓</div>'
+       +'<div style="font-size:19px;font-weight:700;margin-bottom:8px">Allow email updates?</div>'
+       +'<div style="font-size:14px;line-height:1.5;color:#444;margin-bottom:18px">Allow BazarHisab to email you about new features and helpful reminders. You can change this anytime.</div>'
+       +'<button id="mktYes" type="button" style="width:100%;padding:13px;border:0;border-radius:12px;background:#104526;color:#fff;font-size:16px;font-weight:700;margin-bottom:10px">✓ Allow</button>'
+       +'<button id="mktNo" type="button" style="width:100%;padding:11px;border:0;border-radius:12px;background:#eee;color:#333;font-size:15px">Don\'t allow</button></div>';
+      document.body.appendChild(d);
+      function done(v){try{d.remove()}catch(e){}try{FB.setMkt(user.uid,v).catch(function(){})}catch(e){}}
+      document.getElementById('mktYes').onclick=function(){done(true)};
+      document.getElementById('mktNo').onclick=function(){done(false)};
+    }catch(e){}
+  }
   async function enterOnline(user){
     if(authBusy)return;authBusy=true;
     try{
       var cloudP=FB.loadState(user.uid).catch(function(){return undefined});
       var prof=await FB.ensureProfile(user);
       if(prof&&prof.status&&prof.status!=='active'){showBlocked(prof.status,prof.statusNote);authBusy=false;return}
+      askMkt(user,prof);
       KEY='probashi-hisab-v3-fb-'+user.uid;cloudUid=user.uid;
       var localSlides=null;try{var lr=localStorage.getItem(KEY);if(lr)localSlides=(JSON.parse(lr)||{}).mySlides||null}catch(e){}
       state=null;
