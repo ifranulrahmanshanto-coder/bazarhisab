@@ -468,6 +468,11 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
         <div class="tiles" id="ppTiles"></div>
         <button type="button" class="bigbtn" id="ppAdd" data-i="addToday"></button>
         <button type="button" class="linkbtn" id="ppDep" data-i="addDep"></button>
+        <p class="note" id="ppOpenLine"></p>
+        <button type="button" class="ghost" id="ppClose" data-i="pCloseBtn"></button>
+        <p class="note" id="ppCloseNote" data-i="pCloseNote"></p>
+        <p class="note" id="ppMsg" role="status"></p>
+        <button type="button" class="linkbtn" data-hist="personal" data-i="stmtT"></button>
       </section>
       <section class="card"><h2 data-i="monthList"></h2><div class="list" id="ppList"></div></section>
     </section>
@@ -485,6 +490,10 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
         <div class="tiles" id="gpTiles"></div>
         <button type="button" class="bigbtn" id="gpAdd" data-i="addGToday"></button>
         <button type="button" class="linkbtn" id="gpDep" data-i="gDepAdd"></button>
+        <button type="button" class="ghost" id="gpClose" data-i="gCloseBtn"></button>
+        <p class="note" id="gpCloseNote" data-i="gCloseNote"></p>
+        <p class="note" id="gpMsg" role="status"></p>
+        <button type="button" class="linkbtn" id="gpStmt" data-hist="group" data-i="gCurStmt"></button>
         <button type="button" class="ghost" id="gpEnd" data-i="endGroup"></button>
         <button type="button" class="linkbtn" id="gpPdf" data-i="pdfBtnG"></button>
         <p class="note" id="pdfMsgG" role="status"></p>
@@ -542,6 +551,7 @@ details.ledgerbox[open]>summary{margin-bottom:10px}
           <button type="button" id="hP" aria-pressed="true" data-i="personal"></button>
           <button type="button" id="hG" aria-pressed="false" data-i="group"></button>
         </div>
+        <div class="field" style="margin-top:10px"><input type="search" id="hSearch" autocomplete="off" aria-label="search"></div>
         <div class="rng" id="hRange">
           <div class="rngrow">
             <div class="field"><label for="hFrom" data-i="rngFrom"></label><input type="date" id="hFrom"></div>
@@ -996,6 +1006,15 @@ if(window.BH.online){
       accept:(gid,uid)=>Fs.updateDoc(Fs.doc(db,'groups',gid),{memberUids:Fs.arrayUnion(uid),invitedUids:Fs.arrayRemove(uid)}),
       decline:(gid,uid)=>Fs.updateDoc(Fs.doc(db,'groups',gid),{invitedUids:Fs.arrayRemove(uid)}),
       endG:gid=>Fs.updateDoc(Fs.doc(db,'groups',gid),{ended:true}),
+      async closeG(gid,ids,cid,periods,start){
+        const ref=Fs.doc(db,'groups',gid);let first=true;
+        for(let i=0;first||i<ids.length;i+=400){
+          const b=Fs.writeBatch(db);
+          if(first){b.update(ref,{periods:periods,start:start});first=false}
+          ids.slice(i,i+400).forEach(id=>b.update(Fs.doc(db,'groups',gid,'entries',id),{cid:cid}));
+          await b.commit();
+        }
+      },
       addGEntry:(gid,e)=>Fs.setDoc(Fs.doc(db,'groups',gid,'entries',e.id),Object.assign({},e,{createdAt:Fs.serverTimestamp()})),
       delGEntry:(gid,id)=>Fs.deleteDoc(Fs.doc(db,'groups',gid,'entries',id)),
       addGRem:(gid,e)=>Fs.setDoc(Fs.doc(db,'groups',gid,'reminders',e.id),Object.assign({},e,{createdAt:Fs.serverTimestamp()})),
@@ -1028,7 +1047,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
     bn:{
       appName:'BazarHisab',menuOpen:'মেনু খুলুন',language:'ভাষা',langSwitch:'Switch to English',profileT:'প্রোফাইল সেটিং',
       demoNote:'এটি নমুনা। নিচের তথ্য আর ছবিগুলো উদাহরণ মাত্র।',demoClear:'উদাহরণ মুছুন',sample:'নমুনা চিত্র',
-      pTitle:'ব্যক্তিগত হিসাব',pLeft:'এই মাসে আর আছে',deposit:'জমা টাকা',spent:'মোট খরচ',
+      pTitle:'ব্যক্তিগত হিসাব',pLeft:'এখন আর আছে',deposit:'জমা টাকা',spent:'মোট খরচ',
       addToday:'আজকের খরচ যোগ করুন',addDep:'+ জমা টাকা যোগ করুন',details:'বিস্তারিত দেখুন ›',
       gTitle:'গ্রুপ হিসাব',gMonth:'এই গ্রুপে মোট খরচ',gToday:'আজকের খরচ',gShare:'জনপ্রতি ভাগ',
       addGToday:'আজকের যৌথ খরচ যোগ করুন',noGroupD:'যাঁদের সাথে একসাথে খান, তাঁদের নিয়ে একটি গ্রুপ শুরু করুন। যৌথ খরচ এখানে দেখা যাবে।',
@@ -1036,7 +1055,7 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       members:'গ্রুপের সদস্য',you:'(আপনি)',owesT:'কে কত পাবে বা দেবে',owesNote:'সব খরচ সমান ভাগ ধরে হিসাব করা হয়েছে।',
       settled:'হিসাব সমান',gets:'পাবেন {0}',pays:'দেবেন {0}',notifT:'নোটিফিকেশন',
       feedLine:'{0} {1} খরচ লিখেছেন ({2})',feedTotal:'আজ মোট {0} খরচ হয়েছে। এই মাসে মোট {1}।',noGToday:'আজ এখনো যৌথ খরচ লেখা হয়নি।',
-      gList:'গ্রুপের খরচের তালিকা',monthList:'এই মাসের তালিকা',back:'‹ হোমে ফিরুন',
+      gList:'গ্রুপের খরচের তালিকা',monthList:'চলতি হিসাবের তালিকা',back:'‹ হোমে ফিরুন',
       myIdT:'আপনার আইডি',copy:'কপি',copied:'কপি হয়েছে',seeId:'আইডি দেখে নিন',idNote:'বন্ধুকে এই আইডি দিন, তিনি নিজের অ্যাপে আপনাকে যোগ করবেন।',
       addFriend:'বন্ধুকে গ্রুপে যোগ করুন',fId:'বন্ধুর আইডি',fName:'বন্ধুর নাম',phId:'যেমন SH-4821',phName:'যেমন রহিম',sendReq:'অনুরোধ পাঠান',
       reqNote:'নমুনায় অনুরোধ সাথে সাথে গৃহীত ধরা হয়। আসল সংস্করণে অন্যজন "রাজি" চাপলে তবেই যুক্ত হবেন।',
@@ -1060,21 +1079,21 @@ window.BH.ready=true;window.dispatchEvent(new Event('bhfb'));
       scanOff:'ছবি পড়ার প্রোগ্রাম নামানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',scanFail:'বিল পড়া গেল না। পরিষ্কার ছবি দিয়ে আবার চেষ্টা করুন।',scanNoPerm:'ছবি পড়ার অনুমতি দেওয়া হয়নি।',scanEmpty:'বিলে কোনো পণ্য পাওয়া যায়নি।',
       authTag:'প্রবাসে আপনার আয়-ব্যয়ের হিসাব',
       groupDefault:'আমার গ্রুপ',newGroup:'নতুন গ্রুপ শুরু করুন',newGroupT:'নতুন গ্রুপ',gNameL:'গ্রুপের নাম (ঐচ্ছিক)',phGName:'যেমন রুম ১২',gStartL:'কবে থেকে খরচ শুরু',startGroup:'গ্রুপ শুরু করুন',
-      grpRule:'গ্রুপ শুরুর তারিখ থেকে এক মাস চলবে। তার আগে শেষ করতে চাইলে "গ্রুপ শেষ করুন" চাপুন। শেষ হলে সব হিসাব হিস্ট্রিতে থেকে যাবে।',
-      errStart:'শুরুর তারিখ আজকের তারিখ বা তার আগের এক মাসের মধ্যে হতে হবে।',periodLine:'শুরু: {0} · মেয়াদ শেষ: {1} · আর {2} দিন',endGroup:'গ্রুপ শেষ করুন',sureEnd:'নিশ্চিত? আবার চাপুন',
+      grpRule:'গ্রুপ নিজে থেকে বন্ধ হয় না। মাস শেষে গ্রুপ-অ্যাডমিন "পুরোনো মাস বন্ধ করুন" চাপলে সবার হোম ০ হবে, হিসাব স্টেটমেন্টে থাকবে।',pCloseBtn:'গত মাসের হিসাব মুছে ফেলুন',pCloseNote:'চাপলে এ পর্যন্ত সব হিসাব স্টেটমেন্টে জমা হবে, আর হোম পেজের ব্যক্তিগত সব অঙ্ক ০ হয়ে যাবে।',pOpenLine:'শুরু: {0} · {1}টি লেনদেন',cfmT:'আপনি কি নিশ্চিত?',cfmYes:'হ্যাঁ, মুছে ফেলুন',cfmNo:'না, থাক',pCfmMsg:'আপনার ব্যক্তিগত হিসাব ({0}) বন্ধ হবে। হোম পেজে সব ০ হয়ে যাবে। পুরোনো হিসাব স্টেটমেন্টে থাকবে, সেখান থেকে PDF নামানো যাবে।',pCloseNone:'বন্ধ করার মতো কোনো লেনদেন নেই।',pClosedOk:'{0}-এর স্টেটমেন্ট তৈরি হয়েছে। হোম পেজ এখন ০।',stmtT:'পুরোনো স্টেটমেন্ট',stmtSearch:'মাস বা সাল লিখে খুঁজুন, যেমন ডিসেম্বর ২০২৬',stmtNone:'এখনো কোনো পুরোনো স্টেটমেন্ট নেই।',stmtNoMatch:'এই নামে কোনো স্টেটমেন্ট পাওয়া যায়নি।',stmtPdf:'PDF নামান',stmtTot:'জমা {0} · খরচ {1} · বাকি {2}',stmtGTot:'মোট খরচ {0} · জমা {1}',gCloseBtn:'পুরোনো মাস বন্ধ করুন',gCloseNote:'শুধু গ্রুপ-অ্যাডমিন বন্ধ করতে পারেন। সবার হোমে গ্রুপের অঙ্ক ০ হবে, হিসাব স্টেটমেন্টে থাকবে।',gCfmMsg:'গ্রুপের এই মাসের হিসাব ({0}) বন্ধ হবে। সবার হোমে গ্রুপের অঙ্ক ০ হয়ে যাবে। স্টেটমেন্ট গ্রুপের সবাই দেখতে পাবেন।',gClosedOk:'গ্রুপের স্টেটমেন্ট তৈরি হয়েছে।',gCloseNone:'বন্ধ করার মতো কোনো খরচ নেই।',gCloseErr:'বন্ধ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',gStmtT:'গ্রুপের পুরোনো স্টেটমেন্ট',gCurStmt:'এই গ্রুপের স্টেটমেন্ট',periodOpen:'শুরু: {0} · চলছে',pdfStmtOf:'Statement of',
+      errStart:'শুরুর তারিখ আজকের তারিখ বা তার আগের হতে হবে।',periodLine:'শুরু: {0} · মেয়াদ শেষ: {1} · আর {2} দিন',endGroup:'গ্রুপ শেষ করুন',sureEnd:'নিশ্চিত? আবার চাপুন',
       noticeEnded:'আপনার গ্রুপ "{0}" {1} তারিখে শেষ হয়েছে। হিস্ট্রিতে দেখতে পারবেন।',dismiss:'ঠিক আছে',searchL:'বন্ধুর আইডি লিখুন',notFound:'এই আইডি পাওয়া যায়নি।',
       inviteSent:'অনুরোধ পাঠানো হয়েছে। {0} রাজি হলে তবেই গ্রুপে যুক্ত হবেন।',pendingB:'অপেক্ষায়',simAccept:'নমুনা: রাজি ধরুন',cancelInv:'বাতিল',addAria:'গ্রুপে যোগ করুন',
       searchNote:'নাম দেখে নিশ্চিত হয়ে "+" চাপুন। বন্ধু রাজি না হওয়া পর্যন্ত সে গ্রুপে ঢুকবে না এবং কোনো হিসাব দেখবে না।',
       histGroups:'গ্রুপের হিস্ট্রি',noGroupsHist:'এখনো কোনো শেষ হওয়া গ্রুপ নেই।',endedAuto:'এক মাস পূর্ণ হয়ে শেষ',endedManual:'হাতে শেষ করা',pastLast:'গত মাসের গ্রুপ',
 auMkt:'নতুন ফিচার ও অফারের খবর ইমেইলে পেতে রাজি (ঐচ্ছিক)',chatT:'অ্যাডমিনের সাথে চ্যাট',chatN:'কোনো সমস্যা হলে এখানে লিখুন। অ্যাডমিন উত্তর দেবেন।',chatPh:'আপনার বার্তা লিখুন',chatSend:'পাঠান',delT:'অ্যাকাউন্ট মুছে ফেলুন',delNote:'চাইলে আপনার অ্যাকাউন্ট ও সব তথ্য চিরতরে মুছে ফেলতে পারেন।',delOpen:'অ্যাকাউন্ট মুছুন',delWarn:'সতর্কতা: এটি ফেরানো যাবে না। আপনার সব হিসাব, প্রোফাইল ও আইডি মুছে যাবে। যৌথ গ্রুপ থেকে আপনি বের হয়ে যাবেন এবং সেখানে আপনার নাম মুছে যাবে।',delPass:'নিশ্চিত করতে পাসওয়ার্ড দিন',delGo:'হ্যাঁ, চিরতরে মুছে ফেলুন',delNo:'না, থাক',delBusy:'মুছে ফেলা হচ্ছে…',delFail:'মোছা যায়নি। পাসওয়ার্ড ঠিক আছে কি দেখুন ও আবার চেষ্টা করুন।',delDone:'আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে।',helpMailT:'আরও সাহায্য লাগবে?',helpMailN:'উত্তর না পেলে আমাদের ইমেইল করুন। বোতামে চাপলে আপনার ইমেইল অ্যাপ খুলবে।',helpMailB:'ইমেইল পাঠান',photoChange:'ছবি বদলান',photoRemove:'ছবি সরান',photoNote:'আপনার পছন্দের যেকোনো ছবি দিতে পারবেন।',photoErr:'ছবিটি খোলা গেল না। অন্য ছবি দিন।',auEmail:'ইমেইল',phEmail:'যেমন name@gmail.com',auBirth:'জন্ম তারিখ',auGender:'লিঙ্গ',choose:'বেছে নিন',gM:'পুরুষ',gF:'নারী',gO:'অন্যান্য',gN:'বলতে চাই না',auPhone:'মোবাইল নম্বর (দেশের কোডসহ)',auPass2:'পাসওয়ার্ড আবার লিখুন',lnkTerms:'শর্তাবলী',lnkPriv:'গোপনীয়তা নীতি',auTerms:'আমি শর্ত ও গোপনীয়তা নীতিতে সম্মত',
       errEmail:'সঠিক ইমেইল লিখুন।',errPhone:'সঠিক মোবাইল নম্বর লিখুন, দেশের কোডসহ।',errBirth:'সঠিক জন্ম তারিখ দিন।',errGender:'লিঙ্গ বেছে নিন।',errPass2:'দুটি পাসওয়ার্ড মিলছে না।',errTerms:'এগিয়ে যেতে শর্তে সম্মতি দিন।',
-      vStep1:'১. নিচের বাটনে চেপে আপনার Gmail খুলুন',vStep2:'২. BazarHisab-এর ইমেইলটি খুঁজুন আর তার ভেতরের লিংকে একবার চাপ দিন',vStep3:'৩. তারপর এই পাতায় ফিরে আসুন। আপনি নিজে থেকেই ঢুকে যাবেন।',vSpamWarn:'⚠️ ইমেইলটি অনেক সময় Inbox-এ আসে না, Spam ফোল্ডারে চলে যায়। না পেলে নিচের "Spam ফোল্ডার" বাটনে চাপ দিন। পেলে "Not spam" চাপুন, তারপর লিংকে চাপ দিন।',vOpenMail:'📧 Gmail খুলুন',vOpenSpam:'🗑️ Spam ফোল্ডার',vAuto:'লিংকে চাপ দেওয়ার পর কিছুক্ষণের মধ্যে এই পাতা নিজেই বদলে যাবে…',vResendIn:'আবার পাঠান ({0} সেকেন্ড পরে)',vOnlineSent:'আমরা {0} ঠিকানায় একটি যাচাইয়ের লিংক পাঠিয়েছি। ইমেইল খুলে লিংকে চাপ দিন (না পেলে Spam বা Junk ফোল্ডার দেখুন), তারপর এখানে ফিরে এসে নিচের বাটন চাপুন।',vDoneBtn:'আমি যাচাই করেছি',vNotYet:'এখনো যাচাই হয়নি। লিংকে চাপ দিয়েছেন তো?',resentOk:'আবার পাঠানো হয়েছে।',googleBtn:'Google দিয়ে চালিয়ে যান',orT:'অথবা',resetSent:'পাসওয়ার্ড বদলানোর লিংক {0} ঠিকানায় পাঠানো হয়েছে।',needEmailFirst:'আগে উপরে ইমেইল লিখুন।',errNet:'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।',errBusy:'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।',errEmailUsed:'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWeak:'পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৬ অক্ষর)।',errOnlineEmail:'ইমেইল দিয়ে লগইন করুন।',errGeneric:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',offlineFallback:'অনলাইন সেবায় যুক্ত হওয়া যায়নি, তাই নমুনা মোডে চলছে।',onlineGroupNote:'সাবধান: গ্রুপে অন্যদের যোগ করে সবার সাথে ভাগাভাগি করার সুবিধা পরের আপডেটে আসছে। এখন গ্রুপের খাতা শুধু আপনার নিজের ফোনেই থাকবে।',inviteSoon:'আইডি পাওয়া গেছে। সদস্য যোগ করার সুবিধা পরের আপডেটে চালু হবে।',loadingT:'অপেক্ষা করুন…',notifT:'নোটিফিকেশন',nbSound:'🔊 সাউন্ড চালু করুন',nbNotif:'🔔 অ্যালার্টের অনুমতি দিন',remBy:'যোগ করেছেন: {0}',nbNone:'এখন কোনো নোটিফিকেশন নেই।',nbOpenNew:'নতুন রিমাইন্ডার দিন',nbNow:'এখনই!',nbNote:'অ্যাপ খোলা থাকলে সবার ফোনে সাউন্ডসহ অ্যালার্ম বাজবে। অ্যাপ বন্ধ থাকলেও বার্তা পেতে নিচের "ফোনে নোটিফিকেশন" চালু করুন।',remSentG:'গ্রুপের সবার কাছে পাঠানো হয়েছে: {0}',menuGroup:'গ্রুপ',mkGroup:'গ্রুপ তৈরি করুন',gHistM:'গত মাসের গ্রুপ হিস্ট্রি',pViewM:'ব্যক্তিগত হিসাব দেখুন',pHistM:'গত মাসের হিসাবের হিস্ট্রি',langSet:'ভাষা সেটিং',helpT:'হেল্প',helpSoon:'সাহায্যের তথ্য শীঘ্রই যোগ হবে।',invT:'গ্রুপের আমন্ত্রণ',invLine:'{0} আপনাকে "{1}" গ্রুপে যোগ হতে ডেকেছেন।',invYes:'গ্রহণ করুন',invNo:'বাদ দিন',errHaveGroup:'আপনার একটি চলমান গ্রুপ আছে। আগে সেটি শেষ করুন, তারপর গ্রহণ করুন।',errInvite:'কাজটি করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',onlyOwner:'শুধু যিনি গ্রুপ খুলেছেন তিনিই নতুন সদস্য যোগ করতে ও গ্রুপ শেষ করতে পারবেন।',notifInv:'নতুন গ্রুপ আমন্ত্রণ',vTitle:'ইমেইল যাচাই করুন',vSent:'আমরা {0} ঠিকানায় ৬ সংখ্যার কোড পাঠিয়েছি। কোডটি নিচে লিখুন।',vSample:'নমুনা: আসলে কোনো ইমেইল যায় না। আপনার কোড: {0}',vCode:'যাচাইয়ের কোড',vGo:'যাচাই করুন',vResend:'আবার কোড পাঠান',errCode:'কোডটি ঠিক নয়।',vDone:'অ্যাকাউন্ট তৈরি হয়েছে!',vYourId:'আপনার ইউনিক আইডি',vIdNote:'এই আইডি দিয়ে বন্ধুরা আপনাকে গ্রুপে যোগ করতে পারবে।',vStart:'শুরু করুন',logIn:'লগইন',signUp:'নতুন অ্যাকাউন্ট',auName:'আপনার নাম',auContact:'ইমেইল অথবা মোবাইল নম্বর',phContact:'যেমন name@gmail.com বা +60123456789',auPass:'পাসওয়ার্ড',passHint:'কমপক্ষে ৬টি অক্ষর',showP:'দেখান',hideP:'লুকান',forgot:'পাসওয়ার্ড ভুলে গেছেন?',forgotMsg:'নমুনায় পাসওয়ার্ড ফিরে পাওয়া যায় না। আসল সংস্করণে ইমেইল বা মোবাইলে কোড যাবে।',authDemo:'অ্যাকাউন্ট ছাড়া নমুনা দেখুন',authNote:'নমুনায় অ্যাকাউন্ট শুধু এই ফোনেই থাকে। আসল লগইন, ডাটাবেস যুক্ত হলে কাজ করবে।',logOut:'লগআউট',createAcc:'অ্যাকাউন্ট খুলুন',errAuName:'আপনার নাম লিখুন।',errContact:'সঠিক ইমেইল বা মোবাইল নম্বর লিখুন।',errPass:'পাসওয়ার্ড কমপক্ষে ৬টি অক্ষরের হতে হবে।',errExists:'এই ইমেইল বা নম্বর দিয়ে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWrong:'❌ ইমেইল অথবা পাসওয়ার্ড ভুল হয়েছে। দুইটা আবার দেখে ঠিক করে লিখুন।',
+      vStep1:'১. নিচের বাটনে চেপে আপনার Gmail খুলুন',vStep2:'২. BazarHisab-এর ইমেইলটি খুঁজুন আর তার ভেতরের লিংকে একবার চাপ দিন',vStep3:'৩. তারপর এই পাতায় ফিরে আসুন। আপনি নিজে থেকেই ঢুকে যাবেন।',vSpamWarn:'⚠️ ইমেইলটি অনেক সময় Inbox-এ আসে না, Spam ফোল্ডারে চলে যায়। না পেলে নিচের "Spam ফোল্ডার" বাটনে চাপ দিন। পেলে "Not spam" চাপুন, তারপর লিংকে চাপ দিন।',vOpenMail:'📧 Gmail খুলুন',vOpenSpam:'🗑️ Spam ফোল্ডার',vAuto:'লিংকে চাপ দেওয়ার পর কিছুক্ষণের মধ্যে এই পাতা নিজেই বদলে যাবে…',vResendIn:'আবার পাঠান ({0} সেকেন্ড পরে)',vOnlineSent:'আমরা {0} ঠিকানায় একটি যাচাইয়ের লিংক পাঠিয়েছি। ইমেইল খুলে লিংকে চাপ দিন (না পেলে Spam বা Junk ফোল্ডার দেখুন), তারপর এখানে ফিরে এসে নিচের বাটন চাপুন।',vDoneBtn:'আমি যাচাই করেছি',vNotYet:'এখনো যাচাই হয়নি। লিংকে চাপ দিয়েছেন তো?',resentOk:'আবার পাঠানো হয়েছে।',googleBtn:'Google দিয়ে চালিয়ে যান',orT:'অথবা',resetSent:'পাসওয়ার্ড বদলানোর লিংক {0} ঠিকানায় পাঠানো হয়েছে।',needEmailFirst:'আগে উপরে ইমেইল লিখুন।',errNet:'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।',errBusy:'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।',errEmailUsed:'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWeak:'পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৬ অক্ষর)।',errOnlineEmail:'ইমেইল দিয়ে লগইন করুন।',errGeneric:'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',offlineFallback:'অনলাইন সেবায় যুক্ত হওয়া যায়নি, তাই নমুনা মোডে চলছে।',onlineGroupNote:'সাবধান: গ্রুপে অন্যদের যোগ করে সবার সাথে ভাগাভাগি করার সুবিধা পরের আপডেটে আসছে। এখন গ্রুপের খাতা শুধু আপনার নিজের ফোনেই থাকবে।',inviteSoon:'আইডি পাওয়া গেছে। সদস্য যোগ করার সুবিধা পরের আপডেটে চালু হবে।',loadingT:'অপেক্ষা করুন…',notifT:'নোটিফিকেশন',nbSound:'🔊 সাউন্ড চালু করুন',nbNotif:'🔔 অ্যালার্টের অনুমতি দিন',remBy:'যোগ করেছেন: {0}',nbNone:'এখন কোনো নোটিফিকেশন নেই।',nbOpenNew:'নতুন রিমাইন্ডার দিন',nbNow:'এখনই!',nbNote:'অ্যাপ খোলা থাকলে সবার ফোনে সাউন্ডসহ অ্যালার্ম বাজবে। অ্যাপ বন্ধ থাকলেও বার্তা পেতে নিচের "ফোনে নোটিফিকেশন" চালু করুন।',remSentG:'গ্রুপের সবার কাছে পাঠানো হয়েছে: {0}',menuGroup:'গ্রুপ',mkGroup:'গ্রুপ তৈরি করুন',gHistM:'গ্রুপের পুরোনো স্টেটমেন্ট',pViewM:'ব্যক্তিগত হিসাব দেখুন',pHistM:'পুরোনো স্টেটমেন্ট (ব্যক্তিগত)',langSet:'ভাষা সেটিং',helpT:'হেল্প',helpSoon:'সাহায্যের তথ্য শীঘ্রই যোগ হবে।',invT:'গ্রুপের আমন্ত্রণ',invLine:'{0} আপনাকে "{1}" গ্রুপে যোগ হতে ডেকেছেন।',invYes:'গ্রহণ করুন',invNo:'বাদ দিন',errHaveGroup:'আপনার একটি চলমান গ্রুপ আছে। আগে সেটি শেষ করুন, তারপর গ্রহণ করুন।',errInvite:'কাজটি করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',onlyOwner:'শুধু যিনি গ্রুপ খুলেছেন তিনিই নতুন সদস্য যোগ করতে ও গ্রুপ শেষ করতে পারবেন।',notifInv:'নতুন গ্রুপ আমন্ত্রণ',vTitle:'ইমেইল যাচাই করুন',vSent:'আমরা {0} ঠিকানায় ৬ সংখ্যার কোড পাঠিয়েছি। কোডটি নিচে লিখুন।',vSample:'নমুনা: আসলে কোনো ইমেইল যায় না। আপনার কোড: {0}',vCode:'যাচাইয়ের কোড',vGo:'যাচাই করুন',vResend:'আবার কোড পাঠান',errCode:'কোডটি ঠিক নয়।',vDone:'অ্যাকাউন্ট তৈরি হয়েছে!',vYourId:'আপনার ইউনিক আইডি',vIdNote:'এই আইডি দিয়ে বন্ধুরা আপনাকে গ্রুপে যোগ করতে পারবে।',vStart:'শুরু করুন',logIn:'লগইন',signUp:'নতুন অ্যাকাউন্ট',auName:'আপনার নাম',auContact:'ইমেইল অথবা মোবাইল নম্বর',phContact:'যেমন name@gmail.com বা +60123456789',auPass:'পাসওয়ার্ড',passHint:'কমপক্ষে ৬টি অক্ষর',showP:'দেখান',hideP:'লুকান',forgot:'পাসওয়ার্ড ভুলে গেছেন?',forgotMsg:'নমুনায় পাসওয়ার্ড ফিরে পাওয়া যায় না। আসল সংস্করণে ইমেইল বা মোবাইলে কোড যাবে।',authDemo:'অ্যাকাউন্ট ছাড়া নমুনা দেখুন',authNote:'নমুনায় অ্যাকাউন্ট শুধু এই ফোনেই থাকে। আসল লগইন, ডাটাবেস যুক্ত হলে কাজ করবে।',logOut:'লগআউট',createAcc:'অ্যাকাউন্ট খুলুন',errAuName:'আপনার নাম লিখুন।',errContact:'সঠিক ইমেইল বা মোবাইল নম্বর লিখুন।',errPass:'পাসওয়ার্ড কমপক্ষে ৬টি অক্ষরের হতে হবে।',errExists:'এই ইমেইল বা নম্বর দিয়ে আগেই অ্যাকাউন্ট আছে। লগইন করুন।',errWrong:'❌ ইমেইল অথবা পাসওয়ার্ড ভুল হয়েছে। দুইটা আবার দেখে ঠিক করে লিখুন।',
       scanSampleNote:'এটি একটি নমুনা বিল। নামগুলো আর দাম উদাহরণ।',scanKeep:'অন্তত একটি পণ্য রাখুন।',scanFlagTxt:'দেখে নিন: অ্যাপ ছবি পড়ে এই তালিকা বানিয়েছে, ভুল থাকতে পারে।'
     },
     en:{
       appName:'BazarHisab',menuOpen:'Open menu',language:'Language',langSwitch:'বাংলায় দেখুন',profileT:'Profile settings',
       demoNote:'This is a sample. The data and pictures below are examples only.',demoClear:'Clear examples',sample:'Sample picture',
-      pTitle:'My personal account',pLeft:'Left this month',deposit:'Money saved',spent:'Total spent',
+      pTitle:'My personal account',pLeft:'Left now',deposit:'Money saved',spent:'Total spent',
       addToday:"Add today's expense",addDep:'+ Add saved money',details:'See details ›',
       gTitle:'Group account',gMonth:'Total spent in this group',gToday:"Today's spending",gShare:'Per person',
       addGToday:"Add today's group expense",noGroupD:'Start a group with the people you eat with. Shared spending will show here.',
@@ -1106,15 +1125,15 @@ auMkt:'নতুন ফিচার ও অফারের খবর ইমে�
       scanOff:'Could not download the reader. Check your internet and try again.',scanFail:'Could not read the bill. Try again with a clearer photo.',scanNoPerm:'Permission to read the photo was not given.',scanEmpty:'No items were found on the bill.',
       authTag:'Track your income and spending abroad',
       groupDefault:'My group',newGroup:'Start a new group',newGroupT:'New group',gNameL:'Group name (optional)',phGName:'e.g. Room 12',gStartL:'Costs start from',startGroup:'Start group',
-      grpRule:'A group runs for one month from its start date. To finish earlier, tap "End group". When it ends, all its records stay in history.',
-      errStart:'The start date must be today or within the last month.',periodLine:'Starts: {0} · Ends: {1} · {2} days left',endGroup:'End group',sureEnd:'Sure? Tap again',
+      grpRule:'A group does not end by itself. At month end the group admin taps "Close the old month": everyone home becomes 0 and the records stay in statements.',pCloseBtn:'Clear last month records',pCloseNote:'Tap to move all records so far into a statement. All personal numbers on the home page become 0.',pOpenLine:'Started: {0} · {1} entries',cfmT:'Are you sure?',cfmYes:'Yes, clear',cfmNo:'No, keep',pCfmMsg:'Your personal account ({0}) will be closed. Everything on the home page becomes 0. Old records stay in statements, and you can download the PDF there.',pCloseNone:'There are no entries to close.',pClosedOk:'Statement for {0} is ready. Home page is now 0.',stmtT:'Old statements',stmtSearch:'Search by month or year, e.g. December 2026',stmtNone:'No old statements yet.',stmtNoMatch:'No statement found with this name.',stmtPdf:'Download PDF',stmtTot:'Saved {0} · Spent {1} · Left {2}',stmtGTot:'Total spent {0} · Deposits {1}',gCloseBtn:'Close the old month',gCloseNote:'Only the group admin can close it. The group numbers become 0 on everyone home page, and the records stay in statements.',gCfmMsg:'This month of the group ({0}) will be closed. Group numbers become 0 for everyone. All members can see the statement.',gClosedOk:'Group statement is ready.',gCloseNone:'There are no expenses to close.',gCloseErr:'Could not close. Check the internet and try again.',gStmtT:'Group old statements',gCurStmt:'Statements of this group',periodOpen:'Started: {0} · open',pdfStmtOf:'Statement of',
+      errStart:'The start date must be today or earlier.',periodLine:'Starts: {0} · Ends: {1} · {2} days left',endGroup:'End group',sureEnd:'Sure? Tap again',
       noticeEnded:'Your group "{0}" ended on {1}. You can see it in history.',dismiss:'OK',searchL:"Type your friend's ID",notFound:'No one found with this ID.',
       inviteSent:'Request sent. {0} will join only after accepting.',pendingB:'Waiting',simAccept:'Sample: pretend they accepted',cancelInv:'Cancel',addAria:'Add to group',
       searchNote:'Check the name, then tap "+". Your friend will not enter the group or see any records until they accept.',
       histGroups:'Group history',noGroupsHist:'No finished groups yet.',endedAuto:'Ended after one month',endedManual:'Ended manually',pastLast:'Last month group',
 auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with admin',chatN:'Write here if you have a problem. The admin will reply.',chatPh:'Type your message',chatSend:'Send',delT:'Delete account',delNote:'You can permanently delete your account and all your data.',delOpen:'Delete account',delWarn:'Warning: this cannot be undone. All your records, profile and ID will be erased. You will leave shared groups and your name will be removed there.',delPass:'Enter your password to confirm',delGo:'Yes, delete permanently',delNo:'No, keep it',delBusy:'Deleting…',delFail:'Could not delete. Check your password and try again.',delDone:'Your account has been deleted.',helpMailT:'Need more help?',helpMailN:'If you cannot find an answer, email us. The button opens your email app.',helpMailB:'Send an email',photoChange:'Change photo',photoRemove:'Remove photo',photoNote:'You can use any picture you like.',photoErr:'Could not open that picture. Try another.',auEmail:'Email',phEmail:'e.g. name@gmail.com',auBirth:'Date of birth',auGender:'Gender',choose:'Choose',gM:'Male',gF:'Female',gO:'Other',gN:'Prefer not to say',auPhone:'Mobile number (with country code)',auPass2:'Repeat password',lnkTerms:'Terms of Use',lnkPriv:'Privacy Policy',auTerms:'I agree to the terms and privacy policy',
       errEmail:'Enter a valid email.',errPhone:'Enter a valid mobile number with the country code.',errBirth:'Enter a valid date of birth.',errGender:'Choose a gender.',errPass2:'The two passwords do not match.',errTerms:'Please agree to the terms to continue.',
-      vStep1:'1. Tap the button below to open your Gmail',vStep2:'2. Find the email from BazarHisab and tap the link inside it once',vStep3:'3. Come back to this page. You will be signed in automatically.',vSpamWarn:'⚠️ The email often goes to the Spam folder instead of Inbox. If you cannot find it, tap the "Spam folder" button below. When you find it, tap "Not spam", then tap the link.',vOpenMail:'📧 Open Gmail',vOpenSpam:'🗑️ Spam folder',vAuto:'After you tap the link, this page will change by itself in a few seconds…',vResendIn:'Send again (in {0}s)',vOnlineSent:'We sent a verification link to {0}. Open your email and tap the link (check Spam or Junk if you cannot find it), then come back here and tap the button below.',vDoneBtn:'I have verified',vNotYet:'Not verified yet. Did you tap the link?',resentOk:'Sent again.',googleBtn:'Continue with Google',orT:'or',resetSent:'A password reset link was sent to {0}.',needEmailFirst:'Write your email above first.',errNet:'Network problem. Please try again.',errBusy:'Too many attempts. Try again a little later.',errEmailUsed:'This email already has an account. Please log in.',errWeak:'Choose a stronger password (at least 6 characters).',errOnlineEmail:'Please log in with your email.',errGeneric:'Something went wrong. Please try again.',offlineFallback:'Could not connect to the online service, so the sample mode is running.',onlineGroupNote:'Note: adding others and sharing a group with them comes in the next update. For now the group book stays only on your own phone.',inviteSoon:'ID found. Adding members will be switched on in the next update.',loadingT:'Please wait…',notifT:'Notifications',nbSound:'🔊 Turn on sound',nbNotif:'🔔 Allow alerts',remBy:'Added by: {0}',nbNone:'No notifications right now.',nbOpenNew:'Add a new reminder',nbNow:'Now!',nbNote:'While the app is open, everyone gets an alarm with sound. To get alerts even when the app is closed, turn on "Phone notifications" below.',remSentG:'Sent to everyone in the group: {0}',menuGroup:'Group',mkGroup:'Create a group',gHistM:'Last month group history',pViewM:'View personal account',pHistM:'Last month history',langSet:'Language setting',helpT:'Help',helpSoon:'Help information will be added soon.',invT:'Group invitations',invLine:'{0} invited you to join the group "{1}".',invYes:'Accept',invNo:'Decline',errHaveGroup:'You already have a running group. End it first, then accept.',errInvite:'That did not work. Check your internet and try again.',onlyOwner:'Only the person who opened the group can add members or end it.',notifInv:'New group invitation',vTitle:'Verify your email',vSent:'We sent a 6-digit code to {0}. Enter it below.',vSample:'Sample: no real email is sent. Your code: {0}',vCode:'Verification code',vGo:'Verify',vResend:'Send code again',errCode:'The code is not correct.',vDone:'Account created!',vYourId:'Your unique ID',vIdNote:'Friends can use this ID to add you to their group.',vStart:'Get started',logIn:'Log in',signUp:'Create account',auName:'Your name',auContact:'Email or mobile number',phContact:'e.g. name@gmail.com or +60123456789',auPass:'Password',passHint:'At least 6 characters',showP:'Show',hideP:'Hide',forgot:'Forgot password?',forgotMsg:'Password recovery is not available in this sample. In the real version a code will be sent to your email or mobile.',authDemo:'Look around without an account',authNote:'In this sample, accounts stay on this phone only. Real login will work once the real database is connected.',logOut:'Log out',createAcc:'Create account',errAuName:'Enter your name.',errContact:'Enter a valid email or mobile number.',errPass:'The password must be at least 6 characters.',errExists:'An account with this email or number already exists. Please log in.',errWrong:'❌ Email or password is wrong. Please check both and try again.',
+      vStep1:'1. Tap the button below to open your Gmail',vStep2:'2. Find the email from BazarHisab and tap the link inside it once',vStep3:'3. Come back to this page. You will be signed in automatically.',vSpamWarn:'⚠️ The email often goes to the Spam folder instead of Inbox. If you cannot find it, tap the "Spam folder" button below. When you find it, tap "Not spam", then tap the link.',vOpenMail:'📧 Open Gmail',vOpenSpam:'🗑️ Spam folder',vAuto:'After you tap the link, this page will change by itself in a few seconds…',vResendIn:'Send again (in {0}s)',vOnlineSent:'We sent a verification link to {0}. Open your email and tap the link (check Spam or Junk if you cannot find it), then come back here and tap the button below.',vDoneBtn:'I have verified',vNotYet:'Not verified yet. Did you tap the link?',resentOk:'Sent again.',googleBtn:'Continue with Google',orT:'or',resetSent:'A password reset link was sent to {0}.',needEmailFirst:'Write your email above first.',errNet:'Network problem. Please try again.',errBusy:'Too many attempts. Try again a little later.',errEmailUsed:'This email already has an account. Please log in.',errWeak:'Choose a stronger password (at least 6 characters).',errOnlineEmail:'Please log in with your email.',errGeneric:'Something went wrong. Please try again.',offlineFallback:'Could not connect to the online service, so the sample mode is running.',onlineGroupNote:'Note: adding others and sharing a group with them comes in the next update. For now the group book stays only on your own phone.',inviteSoon:'ID found. Adding members will be switched on in the next update.',loadingT:'Please wait…',notifT:'Notifications',nbSound:'🔊 Turn on sound',nbNotif:'🔔 Allow alerts',remBy:'Added by: {0}',nbNone:'No notifications right now.',nbOpenNew:'Add a new reminder',nbNow:'Now!',nbNote:'While the app is open, everyone gets an alarm with sound. To get alerts even when the app is closed, turn on "Phone notifications" below.',remSentG:'Sent to everyone in the group: {0}',menuGroup:'Group',mkGroup:'Create a group',gHistM:'Group old statements',pViewM:'View personal account',pHistM:'Old statements (personal)',langSet:'Language setting',helpT:'Help',helpSoon:'Help information will be added soon.',invT:'Group invitations',invLine:'{0} invited you to join the group "{1}".',invYes:'Accept',invNo:'Decline',errHaveGroup:'You already have a running group. End it first, then accept.',errInvite:'That did not work. Check your internet and try again.',onlyOwner:'Only the person who opened the group can add members or end it.',notifInv:'New group invitation',vTitle:'Verify your email',vSent:'We sent a 6-digit code to {0}. Enter it below.',vSample:'Sample: no real email is sent. Your code: {0}',vCode:'Verification code',vGo:'Verify',vResend:'Send code again',errCode:'The code is not correct.',vDone:'Account created!',vYourId:'Your unique ID',vIdNote:'Friends can use this ID to add you to their group.',vStart:'Get started',logIn:'Log in',signUp:'Create account',auName:'Your name',auContact:'Email or mobile number',phContact:'e.g. name@gmail.com or +60123456789',auPass:'Password',passHint:'At least 6 characters',showP:'Show',hideP:'Hide',forgot:'Forgot password?',forgotMsg:'Password recovery is not available in this sample. In the real version a code will be sent to your email or mobile.',authDemo:'Look around without an account',authNote:'In this sample, accounts stay on this phone only. Real login will work once the real database is connected.',logOut:'Log out',createAcc:'Create account',errAuName:'Enter your name.',errContact:'Enter a valid email or mobile number.',errPass:'The password must be at least 6 characters.',errExists:'An account with this email or number already exists. Please log in.',errWrong:'❌ Email or password is wrong. Please check both and try again.',
       scanSampleNote:'This is a sample bill. The names and prices are examples.',scanKeep:'Keep at least one item.',scanFlagTxt:'Please check: the app read the photo to make this list, so it may have mistakes.'
     }
   };
@@ -1330,14 +1349,14 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   function fmtD(s){return new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(parseYmd(s))}
   function gname(g){return (L()==='en'&&g.nameEn)?g.nameEn:(g.name||T('groupDefault'))}
   function members(){return state.group?state.group.members.filter(function(m){return m.status==='accepted'}):[]}
-  function periodText(G){var e=autoEnd(G.start);return T('periodLine',[fmtD(G.start),fmtD(e),bn(Math.max(0,daysLeft(e)))])}
+  function periodText(G){return T('periodOpen',[fmtD(gOpenStart(G))])}
   function archiveGroup(reason,endDate){
     var g=state.group;if(!g)return;
     state.pastGroups.unshift({id:g.id,name:g.name,nameEn:g.nameEn,start:g.start,end:endDate,reason:reason,ex:g.ex,members:members().map(function(m){return {id:m.id,name:m.name,nameEn:m.nameEn}})});
     state.group=null;
   }
   function checkExpiry(){
-    if(!state.group)return;
+    return;
     var end=autoEnd(state.group.start);
     if(todayStr()>end){var g=state.group;state.notice={name:g.name,nameEn:g.nameEn,end:end};archiveGroup('auto',end);save()}
   }
@@ -1357,19 +1376,23 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   function tileHtml(cls,label,val){return '<div class="tile '+cls+'"><small>'+esc(label)+'</small><b>'+esc(val)+'</b></div>'}
 
   function pTotals(){
-    var key=mk(new Date()),dep=0,exp=0;
-    state.entries.forEach(function(x){if(x.scope!=='personal'||x.date.slice(0,7)!==key)return;if(x.type==='deposit')dep+=x.amt;else exp+=x.amt});
+    var dep=0,exp=0;
+    state.entries.forEach(function(x){if(x.scope!=='personal'||x.cid)return;if(x.type==='deposit')dep+=x.amt;else exp+=x.amt});
     return {dep:dep,exp:exp};
   }
-  function gCalc(gid,mem){
+  function gIn(x,gid,mode){if(x.scope!=='group'||x.gid!==gid)return false;if(mode==='all')return true;if(mode)return x.cid===mode;return !x.cid}
+  function mLabel(start){try{return new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(parseYmd(start))}catch(e){return start.slice(0,7)}}
+  function stmtKey(start){var d=parseYmd(start),o=[];['bn-BD','en-US','hi-IN','ne-NP','ur-PK'].forEach(function(l){try{o.push(new Intl.DateTimeFormat(l,{month:'long',year:'numeric'}).format(d))}catch(e){}});o.push(start.slice(0,4),start.slice(0,7));return o.join(' ').toLowerCase()}
+  function gOpenStart(G){var m=G.start;state.entries.forEach(function(x){if(gIn(x,G.id)&&x.date<m)m=x.date});return m}
+  function gCalc(gid,mem,mode){
     var today=todayStr(),gm=0,gt=0,paid={me:0};
     mem.forEach(function(m){paid[m.id]=0});
-    state.entries.forEach(function(x){if(x.scope!=='group'||x.type!=='expense'||x.gid!==gid)return;gm+=x.amt;if(x.date===today)gt+=x.amt;if(paid[x.by]!==undefined)paid[x.by]+=x.amt});
+    state.entries.forEach(function(x){if(!gIn(x,gid,mode)||x.type!=='expense')return;gm+=x.amt;if(x.date===today)gt+=x.amt;if(paid[x.by]!==undefined)paid[x.by]+=x.amt});
     return {gm:gm,gt:gt,paid:paid,share:gm/(mem.length+1)};
   }
-  function gDeps(gid,mem){
+  function gDeps(gid,mem,mode){
     var by={me:0},tot=0;mem.forEach(function(m){by[m.id]=0});
-    state.entries.forEach(function(x){if(x.scope!=='group'||x.type!=='deposit'||x.gid!==gid)return;tot+=x.amt;if(by[x.by]!==undefined)by[x.by]+=x.amt});
+    state.entries.forEach(function(x){if(!gIn(x,gid,mode)||x.type!=='deposit')return;tot+=x.amt;if(by[x.by]!==undefined)by[x.by]+=x.amt});
     return {by:by,tot:tot};
   }
   function depHtml(gid,mem){
@@ -1379,7 +1402,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   }
   function ledgerHtml(gid,mem){
     var people=[{id:'me',name:pname()===T('you')?pname():pname()+' '+T('you')}].concat(mem.map(function(m){return {id:m.id,name:mname(m)}}));
-    var es=state.entries.filter(function(x){return x.scope==='group'&&x.gid===gid}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+    var es=state.entries.filter(function(x){return gIn(x,gid)}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
     var h='';
     people.forEach(function(q){
       var ex=es.filter(function(x){return x.by===(q.id)&&x.type==='expense'}),dp=es.filter(function(x){return x.by===q.id&&x.type==='deposit'});
@@ -1428,14 +1451,17 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
       $('gLedHome').innerHTML=ledgerHtml(G.id,members());var gd=gDeps(G.id,members());$('gDepV').textContent=money(gd.tot);$('gPoolV').textContent=money(Math.round((gd.tot-g.gm)*100)/100)}
   }
   function renderPPage(){
-    var p=pTotals(),key=mk(new Date());
+    var p=pTotals();
     $('ppTiles').innerHTML=tileHtml('sav',T('deposit'),money(p.dep))+tileHtml('exp',T('spent'),money(p.exp))+tileHtml('inc',T('pLeft'),money(p.dep-p.exp));
-    var es=state.entries.filter(function(x){return x.scope==='personal'&&x.date.slice(0,7)===key}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1)});
+    var es=state.entries.filter(function(x){return x.scope==='personal'&&!x.cid}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1)});
     $('ppList').innerHTML=es.length?es.map(function(x){return itemHtml(x)}).join(''):'<p class="empty">'+esc(T('emptyMonth'))+'</p>';
+    var mn=null;es.forEach(function(x){if(!mn||x.date<mn)mn=x.date});
+    $('ppOpenLine').textContent=es.length?T('pOpenLine',[fmtD(mn),bn(es.length)]):'';
+    $('ppClose').hidden=!es.length;$('ppCloseNote').hidden=!es.length;
   }
   function renderGPage(){
     var G=state.group,today=todayStr();
-    $('gpNo').hidden=!!G;$('gpTiles').hidden=!G;$('gpAdd').hidden=!G;$('gpDep').hidden=!G;$('gpEnd').hidden=!G||!!(G.shared&&!G.mine);$('gpMore').hidden=!G;$('gpPdf').hidden=!G;
+    $('gpNo').hidden=!!G;$('gpTiles').hidden=!G;$('gpAdd').hidden=!G;$('gpDep').hidden=!G;$('gpEnd').hidden=!G||!!(G.shared&&!G.mine);$('gpMore').hidden=!G;$('gpPdf').hidden=!G;var adm=!!G&&!(G.shared&&!G.mine);$('gpClose').hidden=!adm;$('gpCloseNote').hidden=!adm;$('gpStmt').hidden=!G;
     $('gpName').textContent=G?gname(G):T('gTitle');
     $('gpPeriod').textContent=G?periodText(G):'';
     if(!G)return;
@@ -1446,10 +1472,10 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     $('gChips').innerHTML=chips;
     $('gOwe').innerHTML=oweHtml(g,mem);
     $('gDepList').innerHTML=depHtml(G.id,mem);$('gLedger').innerHTML=ledgerHtml(G.id,mem);
-    var feed=state.entries.filter(function(x){return x.scope==='group'&&x.gid===G.id&&x.type==='expense'&&x.date===today}).sort(function(a,b){return a.id<b.id?1:-1});
+    var feed=state.entries.filter(function(x){return x.scope==='group'&&x.gid===G.id&&!x.cid&&x.type==='expense'&&x.date===today}).sort(function(a,b){return a.id<b.id?1:-1});
     var fh='';feed.forEach(function(x){fh+='<div>'+esc(T('feedLine',[nameOf(x.by),money(x.amt),catLabel(x.cat)]))+'</div>'});
     $('gFeed').innerHTML=feed.length?fh+'<div><b>'+esc(T('feedTotal',[money(g.gt),money(g.gm)]))+'</b></div>':'<p class="empty">'+esc(T('noGToday'))+'</p>';
-    var gl=state.entries.filter(function(x){return x.scope==='group'&&x.gid===G.id}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1)});
+    var gl=state.entries.filter(function(x){return gIn(x,G.id)}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1)});
     $('listG').innerHTML=gl.length?gl.map(function(x){return itemHtml(x)}).join(''):'<p class="empty">'+esc(T('emptyMonth'))+'</p>';
   }
   function renderPerson(){
@@ -1473,26 +1499,40 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     $('pList').innerHTML=h;
   }
   function pastHtml(g){
-    var mem=g.members,c=gCalc(g.id,mem);
+    var mem=g.members,c=gCalc(g.id,mem,'all');
     var es=state.entries.filter(function(x){return x.scope==='group'&&x.gid===g.id}).sort(function(a,b){return a.date<b.date?1:-1});
     return '<details class="pg"><summary><b>'+esc(gname(g))+'</b><small>'+esc(fmtD(g.start))+' – '+esc(fmtD(g.end))+' · '+esc(T(g.reason==='manual'?'endedManual':'endedAuto'))+' · '+esc(money(c.gm))+'</small></summary><div class="pgin"><div class="tiles">'+tileHtml('exp',T('gMonth'),money(c.gm))+tileHtml('rem',T('gShare'),money(Math.round(c.share*100)/100))+'</div><div>'+oweHtml(c,mem)+'</div><h3 class="lh">'+esc(T('ledTitle'))+'</h3>'+ledgerHtml(g.id,mem)+'<div><button type="button" class="bigbtn" data-pdfg="'+esc(g.id)+'" style="margin:10px 0">'+esc(T('pdfBtn'))+'</button><div class="list">'+(es.length?es.map(function(x){return itemHtml(x,true,mem)}).join(''):'<p class="empty">'+esc(T('emptyMonth'))+'</p>')+'</div></div></details>';
   }
+  function stmtMatch(txt,q){if(!q)return true;return q.split(/\s+/).every(function(w){return txt.indexOf(w)>=0})}
+  function stmtRowHtml(label,line,tot,btn){
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)"><div class="m" style="min-width:0"><b>'+esc(label)+'</b><small style="display:block;color:var(--muted)">'+esc(line)+'</small><small style="display:block;color:var(--muted)">'+esc(tot)+'</small></div>'+btn+'</div>';
+  }
   function renderHistory(){
     $('hP').setAttribute('aria-pressed',histScope==='personal');$('hG').setAttribute('aria-pressed',histScope==='group');
-    $('hPdf').hidden=(histScope==='group');$('hRange').hidden=(histScope==='group');
-    if(histScope==='group'){
-      $('hTitle').textContent=T('histGroups');$('hTiles').innerHTML='';
-      $('hList').innerHTML=state.pastGroups.length?'<div style="display:flex;flex-direction:column;gap:10px">'+state.pastGroups.map(pastHtml).join('')+'</div>':'<p class="empty">'+esc(T('noGroupsHist'))+'</p>';
+    $('hPdf').hidden=true;$('hRange').hidden=true;$('hTiles').innerHTML='';
+    $('hSearch').placeholder=T('stmtSearch');
+    var q=($('hSearch').value||'').trim().toLowerCase(),h='';
+    $('hTitle').textContent=T(histScope==='group'?'gStmtT':'stmtT');
+    if(histScope==='personal'){
+      var ps=(state.pPeriods||[]).slice().sort(function(a,b){return a.start<b.start?1:-1});
+      var m=ps.filter(function(p){return stmtMatch(stmtKey(p.start),q)});
+      m.forEach(function(p){
+        h+=stmtRowHtml(mLabel(p.start),fmtD(p.start)+' – '+fmtD(p.end),T('stmtTot',[money(p.dep),money(p.exp),money(p.dep-p.exp)]),'<button type="button" class="linkbtn" data-pdfp="'+esc(p.id)+'">'+esc(T('stmtPdf'))+'</button>');
+      });
+      $('hList').innerHTML=h||'<p class="empty">'+esc(T(ps.length?'stmtNoMatch':'stmtNone'))+'</p>';
       return;
     }
-    var rg=histRange();
-    $('hFrom').value=rg.from;$('hTo').value=rg.to;$('hFrom').max=$('hTo').max=todayStr();
-    $('hChips').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',presetRange(b.dataset.rp).from===rg.from&&presetRange(b.dataset.rp).to===rg.to)});
-    $('hTitle').textContent=T('histRange',[fmtD(rg.from),fmtD(rg.to)]);
-    var es=state.entries.filter(function(x){return x.scope==='personal'&&x.date>=rg.from&&x.date<=rg.to}).sort(function(a,b){return a.date<b.date?1:-1});
-    var dep=0,exp=0;es.forEach(function(x){if(x.type==='deposit')dep+=x.amt;else exp+=x.amt});
-    $('hTiles').innerHTML=tileHtml('sav',T('deposit'),money(dep))+tileHtml('exp',T('spent'),money(exp))+tileHtml('inc',T('leftOver'),money(dep-exp));
-    $('hList').innerHTML=es.length?es.map(function(x){return itemHtml(x,true)}).join(''):'<p class="empty">'+esc(T('noPeriod'))+'</p>';
+    var G=state.group,gp=(G&&G.periods||[]).slice().sort(function(a,b){return a.start<b.start?1:-1}).filter(function(p){return stmtMatch(stmtKey(p.start),q)});
+    if(G&&(G.periods||[]).length){
+      h+='<h3 style="margin:4px 0">'+esc(gname(G))+'</h3>';
+      gp.forEach(function(p){
+        h+=stmtRowHtml(mLabel(p.start),fmtD(p.start)+' – '+fmtD(p.end),T('stmtGTot',[money(p.gm),money(p.dep)]),'<button type="button" class="linkbtn" data-pdfgp="'+esc(p.id)+'">'+esc(T('stmtPdf'))+'</button>');
+      });
+    }
+    var pg=state.pastGroups.filter(function(g){return stmtMatch((stmtKey(g.start)+' '+(g.name||'')+' '+(g.nameEn||'')).toLowerCase(),q)});
+    if(pg.length)h+='<h3 style="margin:14px 0 4px">'+esc(T('histGroups'))+'</h3><div style="display:flex;flex-direction:column;gap:10px">'+pg.map(pastHtml).join('')+'</div>';
+    var any=(G&&(G.periods||[]).length)||state.pastGroups.length;
+    $('hList').innerHTML=(gp.length||pg.length)?h:'<p class="empty">'+esc(T(any?'stmtNoMatch':'stmtNone'))+'</p>';
   }
   function presetRange(k){
     var n=new Date(),y=n.getFullYear(),m=n.getMonth();
@@ -1974,10 +2014,26 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
           var dep=0,exp=0;es.forEach(function(x){if(x.type==='deposit')dep+=x.amt;else exp+=x.amt});
           o={title:T('pdfTitle'),sub:base.concat([[T('pdfType'),T('personal')],gen,[T('pdfPeriod'),fmtD(rg.from)+' – '+fmtD(rg.to)]]),tiles:[[T('deposit'),money(dep),'#1f7a45'],[T('spent'),money(exp),'#b4532a'],[T('leftOver'),money(dep-exp)]],rows:es.map(function(x){return rowOf(x)})};
           name='statement-'+rg.from+'_to_'+rg.to+'.pdf';
+        }else if(kind==='pperiod'){
+          var pp=(state.pPeriods||[]).filter(function(q){return q.id===gid})[0];if(!pp)throw 0;
+          var pe=state.entries.filter(function(x){return x.scope==='personal'&&x.cid===pp.id}).sort(function(a,b){return a.date<b.date?-1:1});
+          var pd=0,px=0;pe.forEach(function(x){if(x.type==='deposit')pd+=x.amt;else px+=x.amt});
+          o={title:T('pdfTitle'),sub:base.concat([[T('pdfType'),T('personal')],[T('pdfStmtOf'),mLabel(pp.start)],gen,[T('pdfPeriod'),fmtD(pp.start)+' – '+fmtD(pp.end)]]),tiles:[[T('deposit'),money(pd),'#1f7a45'],[T('spent'),money(px),'#b4532a'],[T('leftOver'),money(pd-px)]],rows:pe.map(function(x){return rowOf(x)})};
+          name='statement-'+pp.start.slice(0,7)+'.pdf';
+        }else if(kind==='gperiod'){
+          var GG=state.group,gq=GG&&(GG.periods||[]).filter(function(q){return q.id===gid})[0];if(!gq)throw 0;
+          var gmem=GG.members.filter(function(m){return m.status!=='pending'}),gc=gCalc(GG.id,gmem,gq.id);
+          var gge=state.entries.filter(function(x){return gIn(x,GG.id,gq.id)}).sort(function(a,b){return a.date<b.date?-1:1});
+          var gex=[{id:'me',name:pname()}].concat(gmem.map(function(m){return {id:m.id,name:mname(m)}})).map(function(q){
+            var net=Math.round((gc.paid[q.id]-gc.share)*100)/100;
+            return [q.name,Math.abs(net)<0.01?T('settled'):net>0?T('gets',[money(net)]):T('pays',[money(-net)]),net>0.01?'#1f7a45':net<-0.01?'#b4532a':'#667'];
+          });
+          o={title:T('pdfTitle'),sub:base.concat([[T('group'),gname(GG)],[T('pdfStmtOf'),mLabel(gq.start)],[T('pdfPeriod'),fmtD(gq.start)+' – '+fmtD(gq.end)],gen]),tiles:[[T('gMonth'),money(gc.gm),'#b4532a'],[T('gShare'),money(Math.round(gc.share*100)/100)]],extraTitle:T('pdfSettle'),extra:gex,rows:gge.map(function(x){return rowOf(x,gmem)})};
+          name='group-statement-'+gq.start.slice(0,7)+'.pdf';
         }else{
           var g=(kind==='cgroup')?(state.group&&{id:state.group.id,name:state.group.name,nameEn:state.group.nameEn,start:state.group.start,end:todayStr(),members:state.group.members}):state.pastGroups.filter(function(q){return q.id===gid})[0];if(!g)throw 0;
-          var mem=g.members.filter(function(m){return m.status!=='pending'}),c=gCalc(g.id,mem);
-          var ge=state.entries.filter(function(x){return x.scope==='group'&&x.gid===g.id}).sort(function(a,b){return a.date<b.date?-1:1});
+          var gmode=(kind==='cgroup')?undefined:'all';var mem=g.members.filter(function(m){return m.status!=='pending'}),c=gCalc(g.id,mem,gmode);
+          var ge=state.entries.filter(function(x){return gIn(x,g.id,gmode)}).sort(function(a,b){return a.date<b.date?-1:1});
           var ex=[{id:'me',name:pname()}].concat(mem.map(function(m){return {id:m.id,name:mname(m)}})).map(function(q){
             var net=Math.round((c.paid[q.id]-c.share)*100)/100;
             return [q.name,Math.abs(net)<0.01?T('settled'):net>0?T('gets',[money(net)]):T('pays',[money(-net)]),net>0.01?'#1f7a45':net<-0.01?'#b4532a':'#667'];
@@ -1993,7 +2049,62 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
     },30);
   }
   $('hPdf').addEventListener('click',function(){exportPdf('personal')});
-  $('hList').addEventListener('click',function(e){var b=e.target.closest('[data-pdfg]');if(b)exportPdf('group',b.getAttribute('data-pdfg'))});
+  $('hList').addEventListener('click',function(e){var b=e.target.closest('[data-pdfg]');if(b)exportPdf('group',b.getAttribute('data-pdfg'));var p=e.target.closest('[data-pdfp]');if(p)exportPdf('pperiod',p.getAttribute('data-pdfp'));var q=e.target.closest('[data-pdfgp]');if(q)exportPdf('gperiod',q.getAttribute('data-pdfgp'))});
+  $('hSearch').addEventListener('input',function(){renderHistory()});
+
+  /* ===== মাস বন্ধ করা (ব্যক্তিগত ও গ্রুপ) ===== */
+  function confirmBox(msg,okTxt,cb){
+    var old=document.getElementById('cfmBox');if(old)old.remove();
+    var d=document.createElement('div');d.id='cfmBox';
+    d.setAttribute('style','position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px');
+    d.innerHTML='<div role="dialog" aria-modal="true" style="background:#fff;color:#1a1a1a;max-width:340px;width:100%;border-radius:18px;padding:22px 20px;text-align:center;font-family:inherit;box-shadow:0 10px 40px rgba(0,0,0,.35)"><div style="font-size:19px;font-weight:700;margin-bottom:8px">'+esc(T('cfmT'))+'</div><div style="font-size:15px;line-height:1.5;color:#444;margin-bottom:18px">'+esc(msg)+'</div><button id="cfmYes" type="button" style="width:100%;padding:13px;border:0;border-radius:12px;background:#b4532a;color:#fff;font-size:16px;font-weight:700;margin-bottom:10px">'+esc(okTxt)+'</button><button id="cfmNo" type="button" style="width:100%;padding:13px;border:1px solid #ccc;border-radius:12px;background:#fff;color:#1a1a1a;font-size:16px;font-weight:600">'+esc(T('cfmNo'))+'</button></div>';
+    document.body.appendChild(d);
+    function close(){d.remove()}
+    d.querySelector('#cfmNo').addEventListener('click',close);
+    d.addEventListener('click',function(e){if(e.target===d)close()});
+    d.querySelector('#cfmYes').addEventListener('click',function(){close();cb()});
+  }
+  function openPEntries(){return state.entries.filter(function(x){return x.scope==='personal'&&!x.cid})}
+  function pMinDate(es){var m=null;es.forEach(function(x){if(!m||x.date<m)m=x.date});return m}
+  function closePersonal(){
+    var es=openPEntries();if(!es.length)return;
+    var start=pMinDate(es),end=start,dep=0,exp=0;
+    es.forEach(function(x){if(x.date>end)end=x.date;if(x.type==='deposit')dep+=x.amt;else exp+=x.amt});
+    var id='pp'+Date.now().toString(36);
+    if(!state.pPeriods)state.pPeriods=[];
+    state.pPeriods.unshift({id:id,start:start,end:end,dep:dep,exp:exp,n:es.length,closedAt:todayStr()});
+    es.forEach(function(x){x.cid=id});
+    save();renderAll();$('ppMsg').textContent=T('pClosedOk',[mLabel(start)]);
+  }
+  $('ppClose').addEventListener('click',function(){
+    var es=openPEntries();$('ppMsg').textContent='';
+    if(!es.length){$('ppMsg').textContent=T('pCloseNone');return}
+    confirmBox(T('pCfmMsg',[mLabel(pMinDate(es))]),T('cfmYes'),closePersonal);
+  });
+  function closeGroupPeriod(){
+    var G=state.group;if(!G||(G.shared&&!G.mine))return;
+    var es=state.entries.filter(function(x){return gIn(x,G.id)&&(!G.shared||(x.byUid&&!x.ex))});
+    if(!es.length){$('gpMsg').textContent=T('gCloseNone');return}
+    var start=G.start,end=G.start,gm=0,dp=0;
+    es.forEach(function(x){if(x.date<start)start=x.date;if(x.date>end)end=x.date;if(x.type==='deposit')dp+=x.amt;else gm+=x.amt});
+    var p={id:'gp'+Date.now().toString(36),start:start,end:end,gm:gm,dep:dp,n:es.length,closedAt:todayStr()};
+    var periods=(G.periods||[]).concat([p]);
+    if(G.shared){
+      if(!ONLINE||!FB)return;
+      $('gpClose').disabled=true;
+      FB.closeG(G.id,es.map(function(x){return x.id}),p.id,periods,todayStr()).then(function(){$('gpClose').disabled=false;$('gpMsg').textContent=T('gClosedOk')}).catch(function(){$('gpClose').disabled=false;$('gpMsg').textContent=T('gCloseErr')});
+      return;
+    }
+    G.periods=periods;G.start=todayStr();es.forEach(function(x){x.cid=p.id});
+    save();renderAll();$('gpMsg').textContent=T('gClosedOk');
+  }
+  $('gpClose').addEventListener('click',function(){
+    var G=state.group;$('gpMsg').textContent='';if(!G)return;
+    var es=state.entries.filter(function(x){return gIn(x,G.id)});
+    if(!es.length){$('gpMsg').textContent=T('gCloseNone');return}
+    var st=G.start;es.forEach(function(x){if(x.date<st)st=x.date});
+    confirmBox(T('gCfmMsg',[mLabel(st)]),T('cfmYes'),closeGroupPeriod);
+  });
 
 
   // যোগ করার শিট
@@ -2282,7 +2393,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   // নতুন গ্রুপ
   $('startGroup').addEventListener('click',function(){
     var s=$('gStart').value,err=$('gErr');err.textContent='';
-    if(!s||s>todayStr()||autoEnd(s)<todayStr()){err.textContent=T('errStart');return}
+    if(!s||s>todayStr()){err.textContent=T('errStart');return}
     if(ONLINE&&FB){
       delete state.notice;
       FB.createGroup(cloudUid,{id:'g'+Date.now().toString(36),name:$('gName').value.trim(),start:s,ownerId:state.profile.id,ownerName:pname()}).then(function(){$('gName').value=''}).catch(function(){err.textContent=T('errInvite')});
@@ -2770,7 +2881,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   }
   // ---- শেয়ার্ড গ্রুপ (Firestore) ----
   function myPid(){return state.profile.id}
-  function gActive(g){return !g.ended&&autoEnd(g.start)>=todayStr()}
+  function gActive(g){return !g.ended}
   function stopSync(){
     stopExtras();
     try{gUnsub&&gUnsub()}catch(e){}try{eUnsub&&eUnsub()}catch(e){}try{rUnsub&&rUnsub()}catch(e){}
@@ -2784,7 +2895,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
       var st=(g.memberUids||[]).indexOf(m.uid)>=0?'accepted':((g.invitedUids||[]).indexOf(m.uid)>=0?'pending':null);
       if(st)mem.push({id:m.id,uid:m.uid,name:m.name,status:st});
     });
-    return {id:g.id,shared:true,mine:g.ownerUid===cloudUid,ownerName:g.ownerName||'',name:g.name||'',start:g.start,members:mem};
+    return {id:g.id,shared:true,mine:g.ownerUid===cloudUid,ownerName:g.ownerName||'',name:g.name||'',start:g.start,periods:g.periods||[],members:mem};
   }
   function cloudEntry(x){
     return JSON.parse(JSON.stringify({id:x.id,type:x.type,amt:x.amt,cat:x.cat,note:x.note||'',noteEn:x.noteEn||'',items:x.items||[],date:x.date,by:x.by==='me'?myPid():x.by,byUid:cloudUid,byName:x.by==='me'?pname():''}));
@@ -2839,7 +2950,7 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Chat with 
   function onCloudEntries(gid,list){
     if(!state||eGid!==gid)return;var me=myPid();
     state.entries=state.entries.filter(function(x){return !(x.scope==='group'&&x.gid===gid)}).concat(list.map(function(d){
-      return {id:d.id,scope:'group',gid:gid,type:d.type,amt:d.amt,cat:d.cat,note:d.note||'',noteEn:d.noteEn||'',items:d.items||[],date:d.date,by:d.by===me?'me':d.by,byUid:d.byUid||''};
+      return {id:d.id,scope:'group',gid:gid,type:d.type,amt:d.amt,cat:d.cat,note:d.note||'',noteEn:d.noteEn||'',items:d.items||[],date:d.date,by:d.by===me?'me':d.by,byUid:d.byUid||'',cid:d.cid||''};
     }));
     save();renderAll();
   }
