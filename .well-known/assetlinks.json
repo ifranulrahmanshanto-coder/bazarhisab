@@ -3,6 +3,9 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.bazarhisab.twa",
-    "sha256_cert_fingerprints": ["AA:36:24:70:85:72:D4:22:40:B1:DF:0B:F7:4D:A0:8A:22:39:D4:62:C2:A9:24:9D:DA:99:E6:97:4F:EF:93:F0"]
+    "sha256_cert_fingerprints": [
+      "AA:36:24:70:85:72:D4:22:40:B1:DF:0B:F7:4D:A0:8A:22:39:D4:62:C2:A9:24:9D:DA:99:E6:97:4F:EF:93:F0",
+      "BD:C0:B7:F9:B5:4E:01:8E:10:0F:F5:E8:29:CA:35:4A:EB:7F:02:51:DD:63:00:C3:DA:D9:13:16:6A:4B:CC:2D"
+    ]
   }
 }]
