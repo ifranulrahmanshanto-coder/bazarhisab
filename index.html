@@ -1841,10 +1841,10 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Message th
   /* অ্যাপ খোলা থাকলে নোটিফিকেশনের আলাদা সুর: মেস = দুই সুরের ঘণ্টি, সাধারণ বার্তা = নরম একটি সুর */
   function bhTone(kind){try{
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var c=new AC();
-    var seq=kind==='group'?[[660,0,.16],[880,.18,.22]]:kind==='soft'?[[520,0,.3]]:null;if(!seq)return;
+    var seq=kind==='group'?[[660,0,.16,.12],[880,.18,.22,.12]]:kind==='soft'?[[262,0,1.1,.24],[523,0,.95,.1],[784,.03,.8,.04]]:null;if(!seq)return;try{if(c.state==='suspended')c.resume()}catch(e){}
     seq.forEach(function(n){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=n[0];o.connect(g);g.connect(c.destination);
-      var t=c.currentTime+n[1];g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(kind==='soft'?0.05:0.12,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+n[2]);o.start(t);o.stop(t+n[2]+0.05)});
-    setTimeout(function(){try{c.close()}catch(e){}},1200)}catch(e){}}
+      var t=c.currentTime+n[1];g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(n[3],t+(kind==='soft'?0.07:0.02));g.gain.exponentialRampToValueAtTime(0.0001,t+n[2]);o.start(t);o.stop(t+n[2]+0.05)});
+    setTimeout(function(){try{c.close()}catch(e){}},1800)}catch(e){}}
   try{if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.bhSound)bhTone(e.data.bhSound)})}catch(e){}
   $('menuLang').addEventListener('click',function(){closeAll();
     var langs=[['bn','বাংলা'],['en','English'],['hi','हिन्दी'],['ne','नेपाली'],['ur','اردو']];
@@ -2532,12 +2532,12 @@ auMkt:'I agree to receive news and offers by email (optional)',chatT:'Message th
     xMe=FB.watchMe(uid,function(d){if(d&&d.status&&d.status!=='active')showBlocked(d.status,d.statusNote);else hideBlocked()});
     xMsg=FB.watchAdminMsgs(uid,function(l){
       var seen=lsGet('bh-aread-'+uid),fresh=l.filter(function(m){return m.at>seen});
-      if(inboxInit&&fresh.length>inbox.filter(function(m){return m.at>seen}).length){try{playChime()}catch(e){}}
+      if(inboxInit&&fresh.length>inbox.filter(function(m){return m.at>seen}).length){try{bhTone('soft');if(navigator.vibrate)navigator.vibrate(120)}catch(e){}}
       inbox=l;inboxInit=true;renderInbox();
     });
     xChat=FB.watchChat(uid,function(l){
       var seen=lsGet('bh-cread-'+uid),was=chatMsgs.filter(function(m){return m.from==='admin'&&m.at>seen}).length,now=l.filter(function(m){return m.from==='admin'&&m.at>seen}).length;
-      if(chatInit&&now>was&&curView!=='Help'){try{playChime()}catch(e){}}
+      if(chatInit&&now>was&&curView!=='Help'){try{bhTone('soft');if(navigator.vibrate)navigator.vibrate(120)}catch(e){}}
       chatMsgs=l;chatInit=true;renderChat();
     });
     xSl=FB.watchSlides(function(l){
